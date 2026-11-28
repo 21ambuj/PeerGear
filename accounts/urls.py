@@ -26,4 +26,5 @@ urlpatterns = [
     path('admin/users/', views.admin_users_list_view, name='admin-users-list'),
     path('admin/users/<str:user_id>/verify-id/', views.admin_verify_id_view, name='admin-verify-id'),
     path('admin/users/<str:user_id>/toggle-block/', views.admin_toggle_block_view, name='admin-toggle-block'),
+    path('admin/users/<str:user_id>/update-student/', views.admin_update_student_view, name='admin-update-student'),
 ]

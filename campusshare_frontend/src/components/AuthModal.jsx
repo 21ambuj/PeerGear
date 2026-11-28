@@ -510,6 +510,14 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM
                             setCampusSearch(e.target.value);
                             loadCampuses(e.target.value);
                           }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              if (campusSearch.trim()) {
+                                handleAddNewCampus(campusSearch);
+                              }
+                            }
+                          }}
                           className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                           autoFocus
                         />
@@ -517,6 +525,13 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM
 
                       {/* Filtered Campus List */}
                       <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
+                        {campuses.length === 0 && !campusSearch.trim() && (
+                          <div className="p-3 text-center text-slate-500 dark:text-zinc-400 text-xs space-y-1">
+                            <Building2 className="w-5 h-5 mx-auto text-emerald-600/70 dark:text-emerald-400/70" />
+                            <p className="font-semibold text-slate-700 dark:text-zinc-200">No colleges registered yet.</p>
+                            <p className="text-[10px] text-slate-400 dark:text-zinc-500">Type your college name above to add it to the directory!</p>
+                          </div>
+                        )}
                         {campuses.map((c) => (
                           <div
                             key={c._id || c.name}

@@ -49,7 +49,8 @@ def clean_database():
         'item_requests',
         'wallet_transactions',
         'notifications',
-        'email_otps'
+        'email_otps',
+        'campuses'
     ]
 
     for col in collections_to_clear:

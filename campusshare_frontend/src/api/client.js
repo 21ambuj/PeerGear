@@ -57,6 +57,7 @@ export const adminApi = {
   getUsers: (params) => api.get('/accounts/admin/users/', { params }),
   verifyId: (userId, data) => api.post(`/accounts/admin/users/${userId}/verify-id/`, data),
   toggleBlock: (userId, data) => api.post(`/accounts/admin/users/${userId}/toggle-block/`, data),
+  updateStudent: (userId, data) => api.post(`/accounts/admin/users/${userId}/update-student/`, data),
 };
 
 export const itemsApi = {

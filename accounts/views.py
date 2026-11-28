@@ -992,6 +992,7 @@ def admin_users_list_view(request):
             {"name": {"$regex": escaped_search, "$options": "i"}},
             {"email": {"$regex": escaped_search, "$options": "i"}},
             {"college_id": {"$regex": escaped_search, "$options": "i"}},
+            {"campus_name": {"$regex": escaped_search, "$options": "i"}},
             {"hostel_block": {"$regex": escaped_search, "$options": "i"}}
         ]
 
@@ -1061,20 +1062,37 @@ def admin_verify_id_view(request, user_id):
     now = datetime.now(timezone.utc)
 
     if action == "APPROVE":
-        users_col.update_one(
-            {"_id": oid},
-            {
-                "$set": {
-                    "id_card_status": "VERIFIED",
-                    "is_verified": True,
-                    "verification_tier": "TIER_2_STUDENT_ID",
-                    "id_card_reviewed_at": now,
-                    "id_card_reviewed_by": admin_name,
-                    "id_card_rejection_reason": None,
-                    "verification_status_message": "College ID verified by campus administration."
-                }
-            }
-        )
+        approve_set = {
+            "id_card_status": "VERIFIED",
+            "is_verified": True,
+            "verification_tier": "TIER_2_STUDENT_ID",
+            "id_card_reviewed_at": now,
+            "id_card_reviewed_by": admin_name,
+            "id_card_rejection_reason": None,
+            "verification_status_message": "College ID verified by campus administration."
+        }
+        campus_name = safe_str(data.get("campus_name", "")).strip()
+        if campus_name:
+            campus_code = "".join([w[0].upper() for w in campus_name.replace("(", " ").replace(")", " ").split() if w and w[0].isalnum()])[:8] or "CAMPUS"
+            campuses_col = get_campuses_collection()
+            campuses_col.update_one(
+                {"name_lower": campus_name.lower()},
+                {
+                    "$setOnInsert": {
+                        "name": campus_name,
+                        "name_lower": campus_name.lower(),
+                        "code": campus_code,
+                        "created_at": datetime.now(timezone.utc),
+                        "is_custom": True
+                    },
+                    "$inc": {"student_count": 1}
+                },
+                upsert=True
+            )
+            approve_set["campus_name"] = campus_name
+            approve_set["campus_code"] = campus_code
+
+        users_col.update_one({"_id": oid}, {"$set": approve_set})
         notifs_col.insert_one({
             "recipient_id": oid,
             "type": "ID_VERIFIED",
@@ -1116,60 +1134,17 @@ def admin_verify_id_view(request, user_id):
 # DYNAMIC CAMPUS DIRECTORY ENDPOINTS (Searchable & Extensible by Students)
 # =====================================================================
 
-DEFAULT_CAMPUSES_SEED = [
-    {"name": "IIT Delhi (Indian Institute of Technology)", "code": "IITD", "city": "New Delhi"},
-    {"name": "IIT Bombay (Indian Institute of Technology)", "code": "IITB", "city": "Mumbai"},
-    {"name": "IIT Madras (Indian Institute of Technology)", "code": "IITM", "city": "Chennai"},
-    {"name": "IIT Kharagpur (Indian Institute of Technology)", "code": "IITKGP", "city": "Kharagpur"},
-    {"name": "IIT Roorkee (Indian Institute of Technology)", "code": "IITR", "city": "Roorkee"},
-    {"name": "BITS Pilani (Pilani Campus)", "code": "BITS-P", "city": "Pilani"},
-    {"name": "BITS Pilani (Goa Campus)", "code": "BITS-G", "city": "Goa"},
-    {"name": "BITS Pilani (Hyderabad Campus)", "code": "BITS-H", "city": "Hyderabad"},
-    {"name": "NIT Trichy (National Institute of Technology)", "code": "NITT", "city": "Tiruchirappalli"},
-    {"name": "NIT Surathkal (National Institute of Technology)", "code": "NITK", "city": "Mangalore"},
-    {"name": "NIT Warangal (National Institute of Technology)", "code": "NITW", "city": "Warangal"},
-    {"name": "Delhi Technological University (DTU)", "code": "DTU", "city": "New Delhi"},
-    {"name": "Netaji Subhas University of Technology (NSUT)", "code": "NSUT", "city": "New Delhi"},
-    {"name": "VIT Vellore (Vellore Institute of Technology)", "code": "VIT", "city": "Vellore"},
-    {"name": "Lovely Professional University (LPU)", "code": "LPU", "city": "Phagwara"},
-    {"name": "Thapar University (TIET)", "code": "TIET", "city": "Patiala"},
-    {"name": "IIIT Hyderabad", "code": "IIITH", "city": "Hyderabad"},
-    {"name": "University of Delhi (North Campus)", "code": "DU-NC", "city": "New Delhi"},
-    {"name": "University of Delhi (South Campus)", "code": "DU-SC", "city": "New Delhi"},
-    {"name": "Manipal Academy of Higher Education (MAHE)", "code": "MAHE", "city": "Manipal"},
-    {"name": "SRM Institute of Science and Technology", "code": "SRM", "city": "Chennai"},
-]
-
 @csrf_exempt
 def campuses_list_view(request):
     """
     GET /api/accounts/campuses/
-    Returns list of campuses with optional search query ?q=...
-    Auto-seeds standard list if collection is empty.
+    Returns list of registered campuses with optional search query ?q=...
+    Pure crowdsourced campus network: returns empty list if no campuses registered yet.
     
     POST /api/accounts/campuses/
     Allows registering a new campus manually so it immediately becomes available for all other students!
     """
     campuses_col = get_campuses_collection()
-
-    # Auto-seed if collection is completely fresh
-    if campuses_col.count_documents({}) == 0:
-        docs = []
-        for c in DEFAULT_CAMPUSES_SEED:
-            docs.append({
-                "name": c["name"],
-                "name_lower": c["name"].lower(),
-                "code": c["code"],
-                "city": c.get("city", "Campus"),
-                "student_count": 0,
-                "is_custom": False,
-                "created_at": datetime.now(timezone.utc)
-            })
-        if docs:
-            try:
-                campuses_col.insert_many(docs, ordered=False)
-            except Exception:
-                pass
 
     if request.method == "GET":
         q = safe_str(request.GET.get("q", "")).strip()
@@ -1362,164 +1337,86 @@ def admin_toggle_block_view(request, user_id):
     updated_student = users_col.find_one({"_id": oid}, {"password_hash": 0, "salt": 0})
     return JsonResponse({"message": msg, "student": serialize_doc(updated_student)}, status=200)
 
-# =====================================================================
-# DYNAMIC CAMPUS DIRECTORY ENDPOINTS (Searchable & Extensible by Students)
-# =====================================================================
-
-DEFAULT_CAMPUSES_SEED = [
-    {"name": "IIT Delhi (Indian Institute of Technology)", "code": "IITD", "city": "New Delhi"},
-    {"name": "IIT Bombay (Indian Institute of Technology)", "code": "IITB", "city": "Mumbai"},
-    {"name": "IIT Madras (Indian Institute of Technology)", "code": "IITM", "city": "Chennai"},
-    {"name": "IIT Kharagpur (Indian Institute of Technology)", "code": "IITKGP", "city": "Kharagpur"},
-    {"name": "IIT Roorkee (Indian Institute of Technology)", "code": "IITR", "city": "Roorkee"},
-    {"name": "BITS Pilani (Pilani Campus)", "code": "BITS-P", "city": "Pilani"},
-    {"name": "BITS Pilani (Goa Campus)", "code": "BITS-G", "city": "Goa"},
-    {"name": "BITS Pilani (Hyderabad Campus)", "code": "BITS-H", "city": "Hyderabad"},
-    {"name": "NIT Trichy (National Institute of Technology)", "code": "NITT", "city": "Tiruchirappalli"},
-    {"name": "NIT Surathkal (National Institute of Technology)", "code": "NITK", "city": "Mangalore"},
-    {"name": "NIT Warangal (National Institute of Technology)", "code": "NITW", "city": "Warangal"},
-    {"name": "Delhi Technological University (DTU)", "code": "DTU", "city": "New Delhi"},
-    {"name": "Netaji Subhas University of Technology (NSUT)", "code": "NSUT", "city": "New Delhi"},
-    {"name": "VIT Vellore (Vellore Institute of Technology)", "code": "VIT", "city": "Vellore"},
-    {"name": "Lovely Professional University (LPU)", "code": "LPU", "city": "Phagwara"},
-    {"name": "Thapar University (TIET)", "code": "TIET", "city": "Patiala"},
-    {"name": "IIIT Hyderabad", "code": "IIITH", "city": "Hyderabad"},
-    {"name": "University of Delhi (North Campus)", "code": "DU-NC", "city": "New Delhi"},
-    {"name": "University of Delhi (South Campus)", "code": "DU-SC", "city": "New Delhi"},
-    {"name": "Manipal Academy of Higher Education (MAHE)", "code": "MAHE", "city": "Manipal"},
-    {"name": "SRM Institute of Science and Technology", "code": "SRM", "city": "Chennai"},
-]
-
 @csrf_exempt
-def campuses_list_view(request):
+@require_admin
+def admin_update_student_view(request, user_id):
     """
-    GET /api/accounts/campuses/
-    Returns list of campuses with optional search query ?q=...
-    Auto-seeds standard list if collection is empty.
-    
-    POST /api/accounts/campuses/
-    Allows registering a new campus manually so it immediately becomes available for all other students!
-    """
-    campuses_col = get_campuses_collection()
-
-    # Auto-seed if collection is completely fresh
-    if campuses_col.count_documents({}) == 0:
-        docs = []
-        for c in DEFAULT_CAMPUSES_SEED:
-            docs.append({
-                "name": c["name"],
-                "name_lower": c["name"].lower(),
-                "code": c["code"],
-                "city": c.get("city", "Campus"),
-                "student_count": 0,
-                "is_custom": False,
-                "created_at": datetime.now(timezone.utc)
-            })
-        if docs:
-            try:
-                campuses_col.insert_many(docs, ordered=False)
-            except Exception:
-                pass
-
-    if request.method == "GET":
-        q = safe_str(request.GET.get("q", "")).strip()
-        query = {}
-        if q:
-            query = {
-                "$or": [
-                    {"name": {"$regex": re.escape(q), "$options": "i"}},
-                    {"code": {"$regex": re.escape(q), "$options": "i"}},
-                    {"city": {"$regex": re.escape(q), "$options": "i"}}
-                ]
-            }
-        
-        cursor = campuses_col.find(query).sort([("student_count", -1), ("name", 1)]).limit(50)
-        campuses = list(cursor)
-        return JsonResponse({"campuses": serialize_doc(campuses)}, status=200)
-
-    elif request.method == "POST":
-        try:
-            data = json.loads(request.body.decode("utf-8"))
-        except Exception:
-            data = request.POST
-
-        name = safe_str(data.get("name", "")).strip()
-        if not name:
-            return JsonResponse({"error": "Campus / University name cannot be empty."}, status=400)
-
-        existing = campuses_col.find_one({"name_lower": name.lower()})
-        if existing:
-            return JsonResponse({"message": "Campus already registered in directory.", "campus": serialize_doc(existing)}, status=200)
-
-        code = "".join([w[0].upper() for w in name.replace("(", " ").replace(")", " ").split() if w and w[0].isalnum()])[:8] or "CAMPUS"
-        new_doc = {
-            "name": name,
-            "name_lower": name.lower(),
-            "code": code,
-            "city": safe_str(data.get("city", "Campus")),
-            "student_count": 1,
-            "is_custom": True,
-            "created_at": datetime.now(timezone.utc)
-        }
-        res = campuses_col.insert_one(new_doc)
-        new_doc["_id"] = res.inserted_id
-        return JsonResponse({"message": f"'{name}' successfully added to university network!", "campus": serialize_doc(new_doc)}, status=201)
-
-    return JsonResponse({"error": "Method not allowed."}, status=405)
-
-@csrf_exempt
-def update_campus_view(request):
-    """
-    POST /api/accounts/update-campus/
-    Allows authenticated student to update their primary campus.
+    POST /api/accounts/admin/users/<user_id>/update-student/
+    Allows platform administrator to directly modify student attributes:
+    campus_name, college_id, hostel_block, phone, or id_card_status.
+    Ensures any updated campus_name is automatically saved to the campus directory for everyone.
     """
     if request.method != "POST":
         return JsonResponse({"error": "Method not allowed. Use POST."}, status=405)
 
-    user = get_current_user_from_request(request)
-    if not user:
-        return JsonResponse({"error": "Authentication required."}, status=401)
+    oid = to_object_id(user_id)
+    if not oid:
+        return JsonResponse({"error": "Invalid user ID."}, status=400)
 
     try:
         data = json.loads(request.body.decode("utf-8"))
     except Exception:
-        data = request.POST
-
-    campus_name = safe_str(data.get("campus_name", "")).strip()
-    if not campus_name:
-        return JsonResponse({"error": "Campus name is required."}, status=400)
-
-    campus_code = "".join([w[0].upper() for w in campus_name.replace("(", " ").replace(")", " ").split() if w and w[0].isalnum()])[:8] or "CAMPUS"
-
-    campuses_col = get_campuses_collection()
-    campuses_col.update_one(
-        {"name_lower": campus_name.lower()},
-        {
-            "$setOnInsert": {
-                "name": campus_name,
-                "name_lower": campus_name.lower(),
-                "code": campus_code,
-                "created_at": datetime.now(timezone.utc),
-                "is_custom": True
-            },
-            "$inc": {"student_count": 1}
-        },
-        upsert=True
-    )
+        return JsonResponse({"error": "Invalid JSON body."}, status=400)
 
     users_col = get_users_collection()
-    users_col.update_one(
-        {"_id": user["_id"]},
-        {
-            "$set": {
-                "campus_name": campus_name,
-                "campus_code": campus_code
-            }
-        }
-    )
+    student = users_col.find_one({"_id": oid, "role": "STUDENT"})
+    if not student:
+        return JsonResponse({"error": "Student account not found."}, status=404)
 
-    updated_user = users_col.find_one({"_id": user["_id"]}, {"password_hash": 0, "salt": 0})
+    update_fields = {}
+
+    campus_name = safe_str(data.get("campus_name", "")).strip()
+    if campus_name and campus_name != student.get("campus_name"):
+        campus_code = "".join([w[0].upper() for w in campus_name.replace("(", " ").replace(")", " ").split() if w and w[0].isalnum()])[:8] or "CAMPUS"
+        campuses_col = get_campuses_collection()
+        campuses_col.update_one(
+            {"name_lower": campus_name.lower()},
+            {
+                "$setOnInsert": {
+                    "name": campus_name,
+                    "name_lower": campus_name.lower(),
+                    "code": campus_code,
+                    "created_at": datetime.now(timezone.utc),
+                    "is_custom": True
+                },
+                "$inc": {"student_count": 1}
+            },
+            upsert=True
+        )
+        update_fields["campus_name"] = campus_name
+        update_fields["campus_code"] = campus_code
+
+    college_id = safe_str(data.get("college_id", "")).strip().upper()
+    if college_id and college_id != student.get("college_id"):
+        existing = users_col.find_one({"college_id": college_id, "_id": {"$ne": oid}})
+        if existing:
+            return JsonResponse({"error": "This Student ID is already assigned to another student."}, status=400)
+        update_fields["college_id"] = college_id
+
+    hostel_block = safe_str(data.get("hostel_block", "")).strip()
+    if hostel_block:
+        update_fields["hostel_block"] = hostel_block
+
+    phone = safe_str(data.get("phone", "")).strip()
+    if phone:
+        update_fields["phone"] = phone
+
+    id_card_status = safe_str(data.get("id_card_status", "")).strip().upper()
+    if id_card_status in ["VERIFIED", "PENDING_VERIFICATION", "REJECTED"]:
+        update_fields["id_card_status"] = id_card_status
+        if id_card_status == "VERIFIED":
+            update_fields["is_verified"] = True
+            update_fields["verification_tier"] = "TIER_2_STUDENT_ID"
+        elif id_card_status == "REJECTED":
+            update_fields["is_verified"] = False
+            update_fields["verification_tier"] = "UNVERIFIED"
+
+    if update_fields:
+        users_col.update_one({"_id": oid}, {"$set": update_fields})
+
+    updated_student = users_col.find_one({"_id": oid}, {"password_hash": 0, "salt": 0})
     return JsonResponse({
-        "message": f"Your campus has been updated to {campus_name}!",
-        "user": serialize_doc(updated_user)
+        "message": f"Student credentials for {student.get('name')} successfully updated.",
+        "student": serialize_doc(updated_student)
     }, status=200)
+
