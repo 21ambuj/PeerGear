@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider, useToast } from './context/ToastContext';
@@ -24,12 +24,34 @@ const AppContent = () => {
   const [activeTab, setActiveTab] = useState('explore');
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
   
-  // Auth Modal State
+  // Auth Modal State with Click Origin Tracking
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState('login');
   const [authModalStep, setAuthModalStep] = useState('FORM');
+  const [authOrigin, setAuthOrigin] = useState(null);
+  const lastClickRef = useRef({ x: typeof window !== 'undefined' ? window.innerWidth / 2 : 500, y: 100 });
 
-  const openAuth = (mode = 'login', step = 'FORM') => {
+  useEffect(() => {
+    const handleGlobalClick = (e) => {
+      if (e.clientX && e.clientY) {
+        lastClickRef.current = { x: e.clientX, y: e.clientY };
+      }
+    };
+    window.addEventListener('click', handleGlobalClick, true);
+    return () => window.removeEventListener('click', handleGlobalClick, true);
+  }, []);
+
+  const openAuth = (mode = 'login', step = 'FORM', clickEvent = null) => {
+    let origin = null;
+    if (clickEvent && clickEvent.clientX && clickEvent.clientY) {
+      origin = { x: clickEvent.clientX, y: clickEvent.clientY };
+    } else if (clickEvent?.currentTarget?.getBoundingClientRect) {
+      const rect = clickEvent.currentTarget.getBoundingClientRect();
+      origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    } else if (lastClickRef.current) {
+      origin = lastClickRef.current;
+    }
+    setAuthOrigin(origin);
     setAuthModalMode(mode);
     setAuthModalStep(step);
     setAuthModalOpen(true);
@@ -203,11 +225,12 @@ const AppContent = () => {
         <NotificationsModal onClose={() => setShowNotificationsModal(false)} />
       )}
 
-      {/* Authentication Modal */}
+      {/* Authentication Modal with Fly-From-Button Origin */}
       <AuthModal
         isOpen={authModalOpen}
         initialMode={authModalMode}
         initialStep={authModalStep}
+        originPos={authOrigin}
         onClose={() => setAuthModalOpen(false)}
       />
 

@@ -6,7 +6,7 @@ const SnakeCursor = () => {
   const [clicks, setClicks] = useState([]);
 
   // Trailing snake segments count
-  const NUM_SEGMENTS = 10;
+  const NUM_SEGMENTS = 14;
   
   // Ref to hold position of each snake segment
   const segmentsRef = useRef(
@@ -76,17 +76,19 @@ const SnakeCursor = () => {
       const segments = segmentsRef.current;
       const target = targetPosRef.current;
 
-      // Head follows cursor smoothly
-      segments[0].x += (target.x - segments[0].x) * 0.42;
-      segments[0].y += (target.y - segments[0].y) * 0.42;
+      // Head follows cursor with smooth, fluid inertia
+      segments[0].x += (target.x - segments[0].x) * 0.22;
+      segments[0].y += (target.y - segments[0].y) * 0.22;
 
-      // Body segments follow each other like a fluid snake
+      // Body segments follow each other like a fluid, living snake
+      // Slower spring damping creates a gentle trailing motion,
+      // and when the cursor stops moving, the tail catches up to the head slowly and gracefully
       for (let i = 1; i < NUM_SEGMENTS; i++) {
         const prev = segments[i - 1];
         const curr = segments[i];
         
-        // Elastic spring interpolation
-        const speed = 0.38 - (i * 0.015);
+        // Elastic spring interpolation with graduated slower drag toward the tail
+        const speed = 0.17 - (i * 0.0075);
         curr.x += (prev.x - curr.x) * speed;
         curr.y += (prev.y - curr.y) * speed;
       }

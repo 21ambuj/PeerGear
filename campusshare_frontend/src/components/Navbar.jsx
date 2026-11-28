@@ -644,13 +644,13 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
                     <span className="hidden sm:inline">Admin</span>
                   </button>
                   <button
-                    onClick={() => onOpenAuth('login')}
+                    onClick={(e) => onOpenAuth('login', 'FORM', e)}
                     className="px-3.5 py-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-full transition-all duration-200 cursor-pointer whitespace-nowrap hover:scale-105 active:scale-95 shrink-0"
                   >
                     Sign In
                   </button>
                   <button
-                    onClick={() => onOpenAuth('register')}
+                    onClick={(e) => onOpenAuth('register', 'FORM', e)}
                     className="px-4 py-1.5 text-xs font-black bg-gradient-to-r from-zinc-950 via-zinc-900 to-black hover:from-zinc-900 hover:to-zinc-800 dark:from-emerald-600 dark:to-teal-600 dark:hover:from-emerald-500 dark:hover:to-teal-500 text-white rounded-full shadow-md hover:shadow-lg hover:shadow-emerald-500/20 transition-all duration-200 cursor-pointer whitespace-nowrap hover:scale-105 active:scale-95 ring-1 ring-white/10 shrink-0"
                   >
                     Join Campus

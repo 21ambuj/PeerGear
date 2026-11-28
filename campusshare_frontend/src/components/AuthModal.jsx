@@ -24,13 +24,27 @@ import {
   Plus
 } from 'lucide-react';
 
-const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM' }) => {
+const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM', originPos = null }) => {
   const { user, login, register, loginWithVerifiedSession, updateUserState } = useAuth();
   const { showToast } = useToast();
   
   const [mode, setMode] = useState(initialMode); // 'login' or 'register'
   const [regStep, setRegStep] = useState(initialStep); // 'FORM' | 'OTP' | 'ID_CARD' | 'SUCCESS'
   const isSubmittingRef = useRef(false);
+
+  // Calculate fly-in trajectory from trigger button coordinates to screen center
+  const flyOffsets = React.useMemo(() => {
+    if (!originPos || typeof window === 'undefined') {
+      return { x: 0, y: 0, hasOrigin: false };
+    }
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+    return {
+      x: Math.round(originPos.x - centerX),
+      y: Math.round(originPos.y - centerY),
+      hasOrigin: true
+    };
+  }, [originPos, isOpen]);
 
   // Campus Directory States (Compulsory Selection & Extensible Database Repository)
   const [campuses, setCampuses] = useState([]);
@@ -360,7 +374,13 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM
       onClick={onClose}
     >
       <div 
-        className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200/90 dark:border-zinc-800 animate-modal-spring max-h-[92vh] overflow-y-auto no-scrollbar"
+        style={flyOffsets.hasOrigin ? {
+          '--fly-x': `${flyOffsets.x}px`,
+          '--fly-y': `${flyOffsets.y}px`
+        } : undefined}
+        className={`bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200/90 dark:border-zinc-800 max-h-[92vh] overflow-y-auto no-scrollbar ${
+          flyOffsets.hasOrigin ? 'animate-fly-from-button' : 'animate-modal-spring'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         

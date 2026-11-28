@@ -956,14 +956,14 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
                 <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
                   <button
                     type="button"
-                    onClick={() => onOpenAuth && onOpenAuth('login')}
+                    onClick={(e) => onOpenAuth && onOpenAuth('login', 'FORM', e)}
                     className="w-full sm:w-auto px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs sm:text-sm rounded-full shadow-lg shadow-emerald-500/25 transition cursor-pointer active:scale-95"
                   >
                     Sign In to Campus Mesh
                   </button>
                   <button
                     type="button"
-                    onClick={() => onOpenAuth && onOpenAuth('register')}
+                    onClick={(e) => onOpenAuth && onOpenAuth('register', 'FORM', e)}
                     className="w-full sm:w-auto px-8 py-3.5 bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs sm:text-sm rounded-full border border-zinc-700 transition cursor-pointer active:scale-95"
                   >
                     Create Student Account
