@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { rentalsApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
 import { 
   X, 
   KeyRound, 
@@ -17,6 +18,7 @@ import {
 
 const PickupVerifyModal = ({ rental, onClose, onSuccess }) => {
   const { showToast } = useToast();
+  const { refreshUser } = useAuth();
   
   // Verification mode: 'qr' or 'manual'
   const [verifyMode, setVerifyMode] = useState('qr');
@@ -203,12 +205,26 @@ const PickupVerifyModal = ({ rental, onClose, onSuccess }) => {
 
     try {
       setSubmitting(true);
-      await rentalsApi.verifyPickup(rental._id, {
+      const res = await rentalsApi.verifyPickup(rental._id, {
         otp: trimmedOtp,
         photos: [photoUrl],
         notes: notes.trim(),
       });
-      showToast('Pickup verified! Rental is now ACTIVE.', 'success', 'Handover Activated');
+      const rentalFee = Number(rental.rental_fee || res.data?.credited_amount || 0);
+      showToast(
+        rentalFee > 0 
+          ? `Handover verified! ₹${rentalFee.toFixed(2)} rental earnings credited to your campus wallet.`
+          : 'Pickup verified! Rental is now ACTIVE.', 
+        'success', 
+        'Pickup Verified & Wallet Credited'
+      );
+      if (refreshUser) {
+        try {
+          await refreshUser();
+        } catch (e) {
+          console.warn("Could not refresh wallet balance:", e);
+        }
+      }
       if (onSuccess) onSuccess();
       handleClose();
     } catch (err) {

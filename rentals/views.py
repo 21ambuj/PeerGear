@@ -350,12 +350,54 @@ def pickup_verification_view(request, rental_id):
     if otp_entered != str(rental.get("handover_otp")):
         return JsonResponse({"error": "Invalid Handover OTP. Please ask the renter for the 4-digit code."}, status=400)
 
-    # Embedded condition tracking update (Unit III)
+    # 1. Credit Rental Earnings to Owner's Wallet upon verified OTP handover
+    rental_fee = float(rental.get("rental_fee", 0))
+    users_col = get_users_collection()
+    items_col = get_items_collection()
+    notifs_col = get_notifications_collection()
+    item_doc = items_col.find_one({"_id": rental["item_id"]})
+    item_title = item_doc.get("title", "Resource") if item_doc else "Resource"
+
+    owner_credited = False
+    if rental_fee > 0 and not rental.get("owner_payout_credited", False):
+        users_col.update_one({"_id": rental["owner_id"]}, {"$inc": {"wallet_balance": rental_fee}})
+        owner_credited = True
+        try:
+            get_wallet_transactions_collection().insert_one({
+                "user_id": rental["owner_id"],
+                "rental_id": rental["_id"],
+                "type": "RENTAL_PAYOUT",
+                "amount": rental_fee,
+                "description": f"Rental earnings for '{item_title}' credited upon verified handover OTP",
+                "status": "COMPLETED",
+                "created_at": datetime.now(timezone.utc)
+            })
+        except Exception:
+            pass
+
+        # Notify Owner of Instant Wallet Credit
+        try:
+            notifs_col.insert_one({
+                "recipient_id": rental["owner_id"],
+                "type": "RENTAL_EARNING",
+                "title": "Rental Payment Credited! 💸",
+                "message": f"Handover verified for '{item_title}'. ₹{rental_fee:.2f} rental earnings have been credited to your campus wallet.",
+                "rental_id": rental["_id"],
+                "is_read": False,
+                "created_at": datetime.now(timezone.utc)
+            })
+        except Exception:
+            pass
+
+    # 2. Embedded condition tracking update (Unit III)
     rentals_col.update_one(
         {"_id": obj_id},
         {
             "$set": {
                 "status": "ACTIVE",
+                "owner_payout_credited": True,
+                "owner_payout_amount": rental_fee,
+                "owner_payout_at": datetime.now(timezone.utc),
                 "condition_tracking.pickup_verification": {
                     "verified_at": datetime.now(timezone.utc),
                     "photos": photos,
@@ -366,12 +408,8 @@ def pickup_verification_view(request, rental_id):
         }
     )
 
-    # Notify Renter that Handover was verified and item is active
+    # 3. Notify Renter that Handover was verified and item is active
     try:
-        items_col = get_items_collection()
-        item_doc = items_col.find_one({"_id": rental["item_id"]})
-        item_title = item_doc.get("title", "Resource") if item_doc else "Resource"
-        notifs_col = get_notifications_collection()
         notifs_col.insert_one({
             "recipient_id": rental["renter_id"],
             "type": "RENTAL_ACTIVE",
@@ -386,8 +424,9 @@ def pickup_verification_view(request, rental_id):
 
     updated_rental = rentals_col.find_one({"_id": obj_id})
     return JsonResponse({
-        "message": "Pickup verified! Item is now ACTIVE with logged initial condition photos.",
-        "rental": serialize_doc(updated_rental)
+        "message": f"Pickup verified! Item is now ACTIVE and ₹{rental_fee:.2f} rental earnings have been credited to your campus wallet.",
+        "rental": serialize_doc(updated_rental),
+        "credited_amount": rental_fee
     }, status=200)
 
 @csrf_exempt
@@ -454,8 +493,11 @@ def return_verification_view(request, rental_id):
         # 1. Refund deposit back to renter wallet
         users_col.update_one({"_id": rental["renter_id"]}, {"$inc": {"wallet_balance": deposit_amount}})
 
-        # 2. Credit rental fee to owner wallet
-        users_col.update_one({"_id": rental["owner_id"]}, {"$inc": {"wallet_balance": rental_fee}})
+        # 2. Credit rental fee to owner wallet only if not already credited at pickup
+        owner_credited_at_return = False
+        if not rental.get("owner_payout_credited", False) and rental_fee > 0:
+            users_col.update_one({"_id": rental["owner_id"]}, {"$inc": {"wallet_balance": rental_fee}})
+            owner_credited_at_return = True
 
         # 3. Update rental record
         rentals_col.update_one(
@@ -488,15 +530,24 @@ def return_verification_view(request, rental_id):
             "created_at": datetime.now(timezone.utc)
         })
 
-        # 6. Notify Owner of Earnings
-        if rental_fee > 0:
-            item_doc = items_col.find_one({"_id": rental["item_id"]})
-            item_title_val = item_doc.get("title", "Resource") if item_doc else "Resource"
+        # 6. Notify Owner of Completion
+        item_doc = items_col.find_one({"_id": rental["item_id"]})
+        item_title_val = item_doc.get("title", "Resource") if item_doc else "Resource"
+        if owner_credited_at_return and rental_fee > 0:
             notifs_col.insert_one({
                 "recipient_id": rental["owner_id"],
                 "type": "RENTAL_EARNING",
                 "title": "Rental Earnings Credited!",
                 "message": f"'{item_title_val}' was safely returned. ₹{rental_fee:.2f} rental earnings credited to your campus wallet.",
+                "is_read": False,
+                "created_at": datetime.now(timezone.utc)
+            })
+        else:
+            notifs_col.insert_one({
+                "recipient_id": rental["owner_id"],
+                "type": "RENTAL_COMPLETED",
+                "title": "Rental Completed!",
+                "message": f"'{item_title_val}' has been returned safely in good condition. Rental contract is now COMPLETED.",
                 "is_read": False,
                 "created_at": datetime.now(timezone.utc)
             })
@@ -514,7 +565,7 @@ def return_verification_view(request, rental_id):
                 "status": "REFUNDED",
                 "created_at": datetime.now(timezone.utc)
             })
-            if rental_fee > 0:
+            if owner_credited_at_return and rental_fee > 0:
                 get_wallet_transactions_collection().insert_one({
                     "user_id": rental["owner_id"],
                     "rental_id": rental["_id"],
@@ -528,7 +579,7 @@ def return_verification_view(request, rental_id):
             pass
 
         return JsonResponse({
-            "message": f"Return verified successfully! ₹{deposit_amount:.2f} security deposit refunded to renter, ₹{rental_fee:.2f} credited to owner.",
+            "message": f"Return verified successfully! ₹{deposit_amount:.2f} security deposit refunded to renter.",
             "status": "COMPLETED",
             "deposit_status": "REFUNDED"
         }, status=200)

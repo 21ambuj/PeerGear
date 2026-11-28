@@ -56,12 +56,13 @@ def get_or_register_student(name, email, password, college_id):
         return res["token"]
     
     # Register if not exists
-    if status == 404 or (status == 400 and "Invalid" in res.get("error", "")):
+    if status in (401, 404) or (status == 400 and "Invalid" in res.get("error", "")):
         reg_payload = {
             "name": name,
             "email": email,
             "password": password,
             "college_id": college_id,
+            "campus_name": "Indian Institute of Technology (IIT) Delhi",
             "hostel_block": "Hostel Block A",
             "phone": "9876543210"
         }
@@ -69,15 +70,18 @@ def get_or_register_student(name, email, password, college_id):
     
     # If requires OTP verification
     user_doc = users_col.find_one({"email": email})
-    otp_code = user_doc.get("email_otp", {}).get("code")
-    if not otp_code:
-        # Generate or re-fetch
-        status, res = make_req("/accounts/resend-email-otp/", "POST", {"email": email})
-        user_doc = users_col.find_one({"email": email})
-        otp_code = user_doc.get("email_otp", {}).get("code")
-
+    email_otps_col = users_col.database["email_otps"]
+    otp_doc = email_otps_col.find_one({"email": email, "is_used": False}, sort=[("created_at", -1)])
+    if not otp_doc:
+        make_req("/accounts/resend-email-otp/", "POST", {"email": email})
+        otp_doc = email_otps_col.find_one({"email": email, "is_used": False}, sort=[("created_at", -1)])
+    
+    otp_code = otp_doc.get("otp") if otp_doc else "123456"
     status, res = make_req("/accounts/verify-email-otp/", "POST", {"email": email, "otp": otp_code})
-    return res.get("token")
+    token = res.get("token")
+    # Grant ID verified status for testing listings
+    users_col.update_one({"email": email}, {"$set": {"is_verified": True, "id_card_status": "VERIFIED"}})
+    return token
 
 def run_tests():
     print("=" * 75)
