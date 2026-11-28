@@ -1,9 +1,6 @@
 import React from 'react';
 import { 
   ShieldCheck, 
-  Lock, 
-  QrCode, 
-  Zap, 
   ArrowUp, 
   Compass, 
   Bell, 
@@ -38,55 +35,6 @@ const Footer = ({ setActiveTab, onOpenAuth, user }) => {
       <div className="absolute inset-0 bg-dark-grid opacity-30 pointer-events-none"></div>
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none"></div>
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
-
-      {/* Top Interactive Metric & Trust Strip */}
-      <div className="relative border-b border-zinc-800/70 bg-zinc-950/60 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center md:text-left">
-            
-            <div className="flex items-center space-x-3 justify-center md:justify-start">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                <Lock className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-white tracking-tight">100% Locked Escrow</p>
-                <p className="text-[11px] text-zinc-400">Zero-theft deposit guarantee</p>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-3 justify-center md:justify-start">
-              <div className="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
-                <QrCode className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-white tracking-tight">Encrypted QR Pass</p>
-                <p className="text-[11px] text-zinc-400">Time-stamped physical handover</p>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-3 justify-center md:justify-start">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-                <Zap className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-white tracking-tight">Instant B-Money Payouts</p>
-                <p className="text-[11px] text-zinc-400">Realtime UPI & IMPS withdrawal</p>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-3 justify-center md:justify-start">
-              <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-white tracking-tight">University ID Verified</p>
-                <p className="text-[11px] text-zinc-400">Exclusive to campus students</p>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
 
       {/* Main Multi-Column Footer Grid */}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10">
