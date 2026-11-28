@@ -608,90 +608,37 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
         /* PUBLIC / VISITOR VIEW: Trust Engine & Campus Gateway (NO ITEMS)*/
         /* ============================================================== */
         <>
-          {/* POST-HERO HIGH-CONVERSION STUDENT SIGN-UP CARD */}
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 mb-16 relative z-20">
-            <div className="p-6 sm:p-10 rounded-3xl bg-gradient-to-br from-zinc-950 via-zinc-900 to-black text-white border border-emerald-500/40 shadow-2xl shadow-emerald-950/30 relative overflow-hidden">
+          {/* CAMPUS GATEWAY SIGN IN & REGISTRATION CARD (BELOW HERO SECTION WITH CLEAN SPACING) */}
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-10 sm:mt-14 mb-16 relative z-20">
+            <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-zinc-950 via-zinc-900 to-black border border-emerald-500/40 text-white text-center relative overflow-hidden shadow-2xl">
               {/* Radiant Ambient Back-Glow */}
               <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none animate-pulse-glow"></div>
-              <div className="absolute -bottom-10 -left-10 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                {/* Left Column: Headline & Value Proposition */}
-                <div className="lg:col-span-7 space-y-4">
-                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-black uppercase tracking-wider text-emerald-300">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    <span>Fast-Track Campus Access &bull; Zero Deposit Theft</span>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
-                    Join Your Campus <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300">Equipment Mesh</span>
-                  </h2>
-
-                  <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed max-w-xl font-normal">
-                    Scientific calculators, lab coats, geared cycles, DSLR cameras, and robotics hardware — securely rented and shared between verified university students in your hostel halls.
-                  </p>
-
-                  {/* 4 Feature Badges Strip */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-                    <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-left">
-                      <Lock className="w-4 h-4 text-emerald-400 mb-1" />
-                      <span className="text-[10px] font-bold text-zinc-200 block">100% Escrow</span>
-                      <span className="text-[9px] text-zinc-400">Zero deposit loss</span>
-                    </div>
-
-                    <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-left">
-                      <Zap className="w-4 h-4 text-indigo-400 mb-1" />
-                      <span className="text-[10px] font-bold text-zinc-200 block">QR Handover</span>
-                      <span className="text-[9px] text-zinc-400">Hostel verified</span>
-                    </div>
-
-                    <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-left">
-                      <Camera className="w-4 h-4 text-amber-400 mb-1" />
-                      <span className="text-[10px] font-bold text-zinc-200 block">Photo Audits</span>
-                      <span className="text-[9px] text-zinc-400">Zero damage dispute</span>
-                    </div>
-
-                    <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-left">
-                      <Wallet className="w-4 h-4 text-purple-400 mb-1" />
-                      <span className="text-[10px] font-bold text-zinc-200 block">Instant Payout</span>
-                      <span className="text-[9px] text-zinc-400">Direct to UPI</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right Column: 1-Click Action Callout */}
-                <div className="lg:col-span-5 flex flex-col items-stretch sm:items-end justify-center space-y-3">
-                  <div className="w-full sm:max-w-sm bg-zinc-900/95 border border-zinc-800 rounded-2xl p-5 shadow-xl text-center space-y-3">
-                    <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider block">
-                      Student Verification Portal
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => onOpenAuth && onOpenAuth('register')}
-                      className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-zinc-950 font-black text-sm shadow-lg shadow-emerald-500/25 transition-all transform active:scale-95 cursor-pointer flex items-center justify-center space-x-2"
-                    >
-                      <span>Create Student Account</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onOpenAuth && onOpenAuth('login')}
-                      className="w-full py-3 px-6 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 hover:text-white font-bold text-xs border border-zinc-700 transition cursor-pointer flex items-center justify-center space-x-1.5"
-                    >
-                      <Building2 className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Already Registered? Sign In</span>
-                    </button>
-
-                    <p className="text-[10px] text-zinc-400 pt-1 flex items-center justify-center space-x-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Verified College ID Required &bull; 50+ Campuses</span>
-                    </p>
-                  </div>
+              
+              <div className="relative z-10 max-w-2xl mx-auto space-y-4">
+                <span className="text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 px-3.5 py-1.5 rounded-full border border-emerald-500/30 inline-block">
+                  Closed University Network &bull; Verified Students Only
+                </span>
+                <h2 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+                  Sign In to View &amp; Rent Gear on Your Campus
+                </h2>
+                <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
+                  RentAxe protects university students with 100% refundable escrow and verified college ID cards. Log in with your campus account to browse your campus inventory and borrow from peers.
+                </p>
+                <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth && onOpenAuth('login')}
+                    className="w-full sm:w-auto px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs sm:text-sm rounded-full shadow-lg shadow-emerald-500/25 transition cursor-pointer active:scale-95"
+                  >
+                    Sign In to Campus Mesh
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth && onOpenAuth('register')}
+                    className="w-full sm:w-auto px-8 py-3.5 bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs sm:text-sm rounded-full border border-zinc-700 transition cursor-pointer active:scale-95"
+                  >
+                    Create Student Account
+                  </button>
                 </div>
               </div>
             </div>
@@ -1024,41 +971,6 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
               </div>
             </ScrollCard>
 
-          </div>
-
-          {/* CAMPUS GATEWAY CALLOUT (PUBLIC VISITOR FINAL CTA) */}
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-20">
-            <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-zinc-950 via-zinc-900 to-black border border-emerald-500/40 text-white text-center relative overflow-hidden shadow-2xl">
-              <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-              
-              <div className="relative z-10 max-w-2xl mx-auto space-y-4">
-                <span className="text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 px-3.5 py-1.5 rounded-full border border-emerald-500/30 inline-block">
-                  Closed University Network &bull; Verified Students Only
-                </span>
-                <h2 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
-                  Sign In to View & Rent Gear on Your Campus
-                </h2>
-                <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
-                  RentAxe protects university students with 100% refundable escrow and verified college ID cards. Log in with your campus account to browse your campus inventory and borrow from peers.
-                </p>
-                <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => onOpenAuth && onOpenAuth('login')}
-                    className="w-full sm:w-auto px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs sm:text-sm rounded-full shadow-lg shadow-emerald-500/25 transition cursor-pointer"
-                  >
-                    Sign In to Campus Mesh
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenAuth && onOpenAuth('register')}
-                    className="w-full sm:w-auto px-8 py-3.5 bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs sm:text-sm rounded-full border border-zinc-700 transition cursor-pointer"
-                  >
-                    Create Student Account
-                  </button>
-                </div>
-              </div>
-            </div>
           </div>
         </>
       )}
