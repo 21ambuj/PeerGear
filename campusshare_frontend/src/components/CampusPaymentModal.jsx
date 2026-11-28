@@ -142,7 +142,7 @@ const CampusPaymentModal = ({
     setTimeout(() => setCopiedField(''), 2000);
   };
 
-  const dynamicQrString = `upi://pay?pa=peergear.escrow@icici&pn=PeerGear%20Campus%20Escrow&am=${payableAmount}&cu=INR&tn=${encodeURIComponent(item?.title || 'Campus Escrow')}`;
+  const dynamicQrString = `upi://pay?pa=rentaxe.escrow@icici&pn=RentAxe%20Campus%20Escrow&am=${payableAmount}&cu=INR&tn=${encodeURIComponent(item?.title || 'Campus Escrow')}`;
 
   return (
     <div 
@@ -175,7 +175,7 @@ const CampusPaymentModal = ({
           </div>
 
           <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center space-x-2">
-            <span>PeerGear Campus UPI</span>
+            <span>RentAxe Campus UPI</span>
           </h2>
           <p className="text-xs text-slate-300 mt-0.5">
             {mode === 'CHECKOUT' 
@@ -531,7 +531,7 @@ const CampusPaymentModal = ({
               </button>
 
               <p className="text-[10px] text-center text-slate-400">
-                PeerGear Sandbox Environment • Designed for Academic Evaluation & Viva Demonstration
+                RentAxe Sandbox Environment • Designed for Academic Evaluation & Viva Demonstration
               </p>
             </div>
           )}

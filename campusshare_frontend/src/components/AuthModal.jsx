@@ -356,11 +356,11 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM
 
   return (
     <div 
-      className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in-up"
+      className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-backdrop-fade"
       onClick={onClose}
     >
       <div 
-        className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200/90 dark:border-zinc-800 animate-scale-in max-h-[92vh] overflow-y-auto no-scrollbar"
+        className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200/90 dark:border-zinc-800 animate-modal-spring max-h-[92vh] overflow-y-auto no-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
         
@@ -729,13 +729,15 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM
               </button>
             </div>
 
-            {/* Mode Switch Tabs */}
-            <div className="flex bg-slate-100 dark:bg-zinc-800/90 p-1 rounded-xl mb-5">
+            {/* Mode Switch Tabs with Animated Pill */}
+            <div className="relative flex bg-slate-100 dark:bg-zinc-800/90 p-1.5 rounded-2xl mb-5 select-none">
               <button
                 type="button"
                 onClick={() => { setMode('login'); setError(''); }}
-                className={`flex-1 py-2 text-xs font-bold rounded-lg transition cursor-pointer ${
-                  mode === 'login' ? 'bg-white dark:bg-zinc-900 text-indigo-700 dark:text-indigo-400 shadow-xs' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
+                className={`flex-1 py-2.5 text-xs font-black rounded-xl transition-all duration-300 cursor-pointer ${
+                  mode === 'login' 
+                    ? 'bg-white dark:bg-zinc-900 text-indigo-700 dark:text-indigo-400 shadow-md scale-100' 
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:scale-[0.98]'
                 }`}
               >
                 Sign In
@@ -743,11 +745,13 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM
               <button
                 type="button"
                 onClick={() => { setMode('register'); setError(''); }}
-                className={`flex-1 py-2 text-xs font-bold rounded-lg transition cursor-pointer ${
-                  mode === 'register' ? 'bg-white dark:bg-zinc-900 text-indigo-700 dark:text-indigo-400 shadow-xs' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
+                className={`flex-1 py-2.5 text-xs font-black rounded-xl transition-all duration-300 cursor-pointer ${
+                  mode === 'register' 
+                    ? 'bg-white dark:bg-zinc-900 text-indigo-700 dark:text-indigo-400 shadow-md scale-100' 
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:scale-[0.98]'
                 }`}
               >
-                Register
+                Create Account
               </button>
             </div>
 
@@ -863,7 +867,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM
                   <>
                     <span>
                       {mode === 'login' 
-                        ? 'Sign In to PeerGear' 
+                        ? 'Sign In to RentAxe' 
                         : 'Continue to Email OTP & ID Card'}
                     </span>
                     <ArrowRight className="w-3.5 h-3.5" />

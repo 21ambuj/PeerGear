@@ -32,7 +32,7 @@ const PickupVerifyModal = ({ rental, onClose, onSuccess }) => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const qrRegionId = "peergear-qr-reader";
+  const qrRegionId = "rentaxe-qr-reader";
   const html5QrCodeRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -321,7 +321,7 @@ const PickupVerifyModal = ({ rental, onClose, onSuccess }) => {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-xs text-slate-600 dark:text-zinc-300 font-medium">
-                      Point camera at <strong>PeerGear QR Pass</strong> on <span className="font-bold text-slate-800 dark:text-zinc-200">{rental.renter?.name || 'renter'}'s</span> screen:
+                      Point camera at <strong>RentAxe QR Pass</strong> on <span className="font-bold text-slate-800 dark:text-zinc-200">{rental.renter?.name || 'renter'}'s</span> screen:
                     </p>
 
                     {cameras.length > 1 && (

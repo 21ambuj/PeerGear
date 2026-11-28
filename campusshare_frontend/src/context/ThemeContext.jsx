@@ -5,7 +5,7 @@ const ThemeContext = createContext();
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
     // Check saved preference first
-    const saved = localStorage.getItem('peergear-theme');
+    const saved = localStorage.getItem('rentaxe-theme') || localStorage.getItem('peergear-theme');
     if (saved === 'light' || saved === 'dark') {
       return saved;
     }
@@ -26,7 +26,7 @@ export const ThemeProvider = ({ children }) => {
       root.setAttribute('data-theme', 'light');
       root.style.colorScheme = 'light';
     }
-    localStorage.setItem('peergear-theme', theme);
+    localStorage.setItem('rentaxe-theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {

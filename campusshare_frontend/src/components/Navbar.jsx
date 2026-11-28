@@ -178,7 +178,7 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
               <div 
                 onClick={() => setActiveTab('explore')}
                 className="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer group select-none shrink-0"
-                title="PeerGear • Campus Resource Exchange"
+                title="RentAxe • Campus Resource Exchange"
               >
                 <div className="relative shrink-0">
                   {/* Radiant Ambient Back-Glow */}
@@ -207,7 +207,7 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
                 <div className="flex flex-col shrink-0">
                   <div className="flex items-center space-x-1.5">
                     <span className="text-lg sm:text-[20px] font-black tracking-tight text-zinc-950 dark:text-white leading-none">
-                      Peer<span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400">Gear</span>
+                      Rent<span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400">Axe</span>
                     </span>
                     <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-400 px-1 py-0.5 rounded border border-emerald-500/25">
                       Campus

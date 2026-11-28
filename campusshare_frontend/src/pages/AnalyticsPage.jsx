@@ -45,7 +45,7 @@ const AnalyticsPage = () => {
             <Sparkles className="w-4 h-4 text-amber-300" />
             <span>Campus Sustainability & Resource Impact</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold">PeerGear Campus Community Metrics</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold">RentAxe Campus Community Metrics</h1>
           <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
             Live metrics on student resource re-use, cost savings, and 100% refundable security deposit escrow health across our campus network.
           </p>

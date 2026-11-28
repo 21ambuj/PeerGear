@@ -253,8 +253,8 @@ const ListItemPage = ({ onListed, onOpenAuth }) => {
         specifications: dynamicSpecs,
       });
 
-      setSuccessMsg("Resource listed successfully! Other students can now find and rent this item on PeerGear.");
-      showToast("Your item has been published on PeerGear!", "success", "Listing Published");
+      setSuccessMsg("Resource listed successfully! Other students can now find and rent this item on RentAxe.");
+      showToast("Your item has been published on RentAxe!", "success", "Listing Published");
       window.dispatchEvent(new Event('campusshare-item-created'));
       setTimeout(() => {
         if (onListed) onListed();
@@ -278,7 +278,7 @@ const ListItemPage = ({ onListed, onOpenAuth }) => {
           </div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-zinc-100 mb-2">Sign In to List Items</h2>
           <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed mb-6">
-            PeerGear is a closed-campus platform. Please sign in with your college account to publish listings for other students.
+            RentAxe is a closed-campus platform. Please sign in with your college account to publish listings for other students.
           </p>
           <button
             type="button"

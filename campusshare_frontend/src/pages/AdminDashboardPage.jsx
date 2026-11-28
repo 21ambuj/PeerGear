@@ -902,7 +902,7 @@ const AdminDashboardPage = () => {
                       <span>Administrative Suspension Warning</span>
                     </p>
                     <p className="text-[11px] text-rose-700 dark:text-rose-300 leading-relaxed">
-                      Suspending this account will immediately terminate active sessions and block the student from logging in or booking items on PeerGear.
+                      Suspending this account will immediately terminate active sessions and block the student from logging in or booking items on RentAxe.
                     </p>
                   </div>
 

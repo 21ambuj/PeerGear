@@ -1,4 +1,4 @@
-# PeerGear | Peer-to-Peer Campus Equipment Exchange & Smart Escrow Platform
+# RentAxe | Peer-to-Peer Campus Equipment Exchange & Smart Escrow Platform
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![Django](https://img.shields.io/badge/Django-Backend-092E20?style=flat-square&logo=django&logoColor=white)](https://djangoproject.com)
@@ -8,7 +8,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS%20v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?style=flat-square&logo=docker&logoColor=white)](https://docker.com)
 
-**PeerGear** is an end-to-end peer-to-peer equipment sharing and rental marketplace built specifically for university campuses. It allows verified college students to securely lend and borrow academic equipment, calculators, lab coats, sports gear, cameras, project electronics, and bicycles with built-in financial security deposits, dual-OTP handovers, and photographic condition ledgers.
+**RentAxe** is an end-to-end peer-to-peer equipment sharing and rental marketplace built specifically for university campuses. It allows verified college students to securely lend and borrow academic equipment, calculators, lab coats, sports gear, cameras, project electronics, and bicycles with built-in financial security deposits, dual-OTP handovers, and photographic condition ledgers.
 
 ---
 
@@ -87,8 +87,8 @@ graph LR
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/21ambuj/PeerGear.git
-cd PeerGear
+git clone https://github.com/21ambuj/RentAxe.git
+cd RentAxe
 ```
 
 ### 2. Backend Setup

@@ -63,9 +63,9 @@ const QrHandoverModal = ({ rental, onClose }) => {
 
   if (!rental) return null;
 
-  // Structured payload for PeerGear Handover Verification
+  // Structured payload for RentAxe Handover Verification
   const qrPayload = JSON.stringify({
-    app: "PeerGear",
+    app: "RentAxe",
     type: "HANDOVER_VERIFY",
     rental_id: String(rental._id),
     otp: String(rental.handover_otp),
@@ -124,7 +124,7 @@ const QrHandoverModal = ({ rental, onClose }) => {
           /* ACTIVE QR PRESENTATION VIEW                                           */
           /* ===================================================================== */
           <>
-            {/* Header with PeerGear Branding */}
+            {/* Header with RentAxe Branding */}
             <div className="bg-gradient-to-r from-indigo-900 via-indigo-950 to-purple-950 text-white p-5 relative text-center">
               <button
                 onClick={onClose}
@@ -136,7 +136,7 @@ const QrHandoverModal = ({ rental, onClose }) => {
               
               <div className="inline-flex items-center space-x-1.5 bg-indigo-500/20 border border-indigo-400/30 px-3 py-0.5 rounded-full text-indigo-200 text-[10px] font-black uppercase tracking-wider mb-2">
                 <Sparkles className="w-3 h-3 text-amber-300" />
-                <span>PeerGear Dynamic Pass</span>
+                <span>RentAxe Dynamic Pass</span>
               </div>
               
               <h3 className="text-base font-black text-white leading-tight line-clamp-1">

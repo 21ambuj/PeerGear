@@ -165,7 +165,7 @@ const HistoryPage = ({ onNavigateToRentals, onNavigateToExplore }) => {
       <div className="mb-6">
         <div className="inline-flex items-center space-x-1.5 text-emerald-700 dark:text-emerald-400 text-[10px] font-black uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 px-2.5 py-0.5 rounded-full mb-1.5">
           <History className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-          <span>PeerGear Exchange & Escrow Ledger</span>
+          <span>RentAxe Exchange & Escrow Ledger</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-zinc-950 dark:text-zinc-100 tracking-tight">Exchange & Financial History</h1>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1 max-w-2xl leading-relaxed font-medium">

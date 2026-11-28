@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { itemsApi, analyticsApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -90,6 +90,53 @@ const HERO_FEATURED_GEAR = [
     searchQuery: 'Cycle'
   }
 ];
+
+const ScrollCard = ({ children, direction = 'left', className = '' }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const cardRef = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+        }
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -40px 0px'
+      }
+    );
+
+    const el = cardRef.current;
+    if (el) {
+      observer.observe(el);
+    }
+
+    return () => {
+      if (el) {
+        observer.unobserve(el);
+      }
+    };
+  }, []);
+
+  return (
+    <div
+      ref={cardRef}
+      className={`transform transition-all duration-1000 cubic-bezier(0.16, 1, 0.3, 1) ${
+        isVisible
+          ? 'opacity-100 translate-x-0 translate-y-0 scale-100'
+          : direction === 'left'
+          ? 'opacity-0 -translate-x-12 sm:-translate-x-24 scale-[0.97]'
+          : direction === 'right'
+          ? 'opacity-0 translate-x-12 sm:translate-x-24 scale-[0.97]'
+          : 'opacity-0 translate-y-16 scale-[0.97]'
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
 
 const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
   const { user } = useAuth();
@@ -561,244 +608,438 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
         /* PUBLIC / VISITOR VIEW: Trust Engine & Campus Gateway (NO ITEMS)*/
         /* ============================================================== */
         <>
-          {/* CAMPUS VERIFICATION ARCHITECTURE (Trust Engine Bento Grid) */}
-          <div id="trust-architecture-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 mb-16 scroll-mt-24">
+          {/* POST-HERO HIGH-CONVERSION STUDENT SIGN-UP CARD */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 mb-16 relative z-20">
+            <div className="p-6 sm:p-10 rounded-3xl bg-gradient-to-br from-zinc-950 via-zinc-900 to-black text-white border border-emerald-500/40 shadow-2xl shadow-emerald-950/30 relative overflow-hidden">
+              {/* Radiant Ambient Back-Glow */}
+              <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none animate-pulse-glow"></div>
+              <div className="absolute -bottom-10 -left-10 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                {/* Left Column: Headline & Value Proposition */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-black uppercase tracking-wider text-emerald-300">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span>Fast-Track Campus Access &bull; Zero Deposit Theft</span>
+                  </div>
+
+                  <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+                    Join Your Campus <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300">Equipment Mesh</span>
+                  </h2>
+
+                  <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed max-w-xl font-normal">
+                    Scientific calculators, lab coats, geared cycles, DSLR cameras, and robotics hardware — securely rented and shared between verified university students in your hostel halls.
+                  </p>
+
+                  {/* 4 Feature Badges Strip */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+                    <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-left">
+                      <Lock className="w-4 h-4 text-emerald-400 mb-1" />
+                      <span className="text-[10px] font-bold text-zinc-200 block">100% Escrow</span>
+                      <span className="text-[9px] text-zinc-400">Zero deposit loss</span>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-left">
+                      <Zap className="w-4 h-4 text-indigo-400 mb-1" />
+                      <span className="text-[10px] font-bold text-zinc-200 block">QR Handover</span>
+                      <span className="text-[9px] text-zinc-400">Hostel verified</span>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-left">
+                      <Camera className="w-4 h-4 text-amber-400 mb-1" />
+                      <span className="text-[10px] font-bold text-zinc-200 block">Photo Audits</span>
+                      <span className="text-[9px] text-zinc-400">Zero damage dispute</span>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-left">
+                      <Wallet className="w-4 h-4 text-purple-400 mb-1" />
+                      <span className="text-[10px] font-bold text-zinc-200 block">Instant Payout</span>
+                      <span className="text-[9px] text-zinc-400">Direct to UPI</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column: 1-Click Action Callout */}
+                <div className="lg:col-span-5 flex flex-col items-stretch sm:items-end justify-center space-y-3">
+                  <div className="w-full sm:max-w-sm bg-zinc-900/95 border border-zinc-800 rounded-2xl p-5 shadow-xl text-center space-y-3">
+                    <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider block">
+                      Student Verification Portal
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenAuth && onOpenAuth('register')}
+                      className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-zinc-950 font-black text-sm shadow-lg shadow-emerald-500/25 transition-all transform active:scale-95 cursor-pointer flex items-center justify-center space-x-2"
+                    >
+                      <span>Create Student Account</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenAuth && onOpenAuth('login')}
+                      className="w-full py-3 px-6 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 hover:text-white font-bold text-xs border border-zinc-700 transition cursor-pointer flex items-center justify-center space-x-1.5"
+                    >
+                      <Building2 className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Already Registered? Sign In</span>
+                    </button>
+
+                    <p className="text-[10px] text-zinc-400 pt-1 flex items-center justify-center space-x-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Verified College ID Required &bull; 50+ Campuses</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* CAMPUS VERIFICATION ARCHITECTURE (GIANT SCROLL REVEAL CARDS) */}
+          <div id="trust-architecture-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 scroll-mt-24">
             
             {/* Section Header */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-zinc-200/80 dark:border-zinc-800">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 pb-4 border-b border-zinc-200/80 dark:border-zinc-800 text-left">
               <div>
                 <span className="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block mb-1">
                   Campus Verification Architecture
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-white">
-                  Why Campus Students Trust PeerGear
+                <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-zinc-950 dark:text-white">
+                  Why Campus Students Trust RentAxe
                 </h2>
               </div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mt-2 sm:mt-0 font-medium leading-relaxed">
+              <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mt-2 sm:mt-0 font-medium leading-relaxed">
                 Automated bank-grade escrow locks, in-person QR handovers, and zero platform theft across all university hostels.
               </p>
             </div>
 
-            {/* 4 Bento Cards with Interactive Animated Pictures */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              
-              {/* Card 1: 100% Refundable Escrow */}
-              <div className="bento-card p-5 flex flex-col justify-between group">
-                <div>
-                  {/* Animated Picture / Visual Mockup */}
-                  <div className="h-44 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 border border-zinc-800 p-3.5 mb-4 relative overflow-hidden flex flex-col justify-between shadow-inner">
-                    <div className="absolute inset-0 bg-dark-grid opacity-30 pointer-events-none"></div>
-                    
-                    {/* Vault Top Bar */}
-                    <div className="flex items-center justify-between relative z-10">
-                      <div className="flex items-center space-x-1.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider">ICICI Escrow Vault</span>
-                      </div>
-                      <span className="text-[9px] font-mono text-zinc-400 bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">LOCKED</span>
-                    </div>
+            {/* GIANT SCROLL CARD 1: 100% Refundable Escrow (Sliding from LEFT on Scroll) */}
+            <ScrollCard direction="left" className="mb-14">
+              <div className="rounded-3xl p-6 sm:p-10 bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 shadow-xl shadow-zinc-950/5 relative overflow-hidden group">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                  
+                  {/* Visual Presentation (Left) */}
+                  <div className="lg:col-span-6 w-full">
+                    <div className="h-64 sm:h-76 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 border border-zinc-800 p-5 relative overflow-hidden flex flex-col justify-between shadow-2xl">
+                      <div className="absolute inset-0 bg-dark-grid opacity-35 pointer-events-none"></div>
 
-                    {/* Animated Pulsing Shield Centerpiece */}
-                    <div className="my-auto text-center relative z-10 flex flex-col items-center">
-                      <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-1.5 shadow-lg shadow-emerald-500/10 animate-float">
-                        <Lock className="w-6 h-6 stroke-[2.2]" />
-                      </div>
-                      <span className="font-mono text-xs font-black text-white tracking-tight">₹500.00 Security Deposit</span>
-                      <span className="text-[9px] text-emerald-400/90 font-medium">Safe in campus custody</span>
-                    </div>
-
-                    {/* Simulated Auto-Refund Timeline */}
-                    <div className="relative z-10 bg-zinc-900/90 rounded-xl p-2 border border-zinc-800 text-[10px] flex items-center justify-between">
-                      <span className="text-zinc-400">Return Verified</span>
-                      <span className="font-bold text-emerald-400 flex items-center space-x-1">
-                        <span>100% Auto-Refunded</span>
-                        <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Text & Content */}
-                  <h3 className="font-black text-zinc-950 dark:text-white text-base mb-1 tracking-tight">100% Refundable Escrow</h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                    Deposit is securely locked in campus escrow and auto-refunded to your wallet the minute the gear is returned.
-                  </p>
-                </div>
-
-                <div className="mt-4 pt-3.5 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  <span>Automatic Settlement</span>
-                  <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                </div>
-              </div>
-
-              {/* Card 2: Dynamic Handover Pass */}
-              <div className="bento-card p-5 flex flex-col justify-between group">
-                <div>
-                  {/* Animated Picture / Visual Mockup */}
-                  <div className="h-44 rounded-2xl bg-zinc-950 border border-zinc-800 p-3.5 mb-4 relative overflow-hidden flex items-center justify-between shadow-inner">
-                    <div className="absolute inset-0 bg-dark-grid opacity-25 pointer-events-none"></div>
-                    
-                    {/* QR Code with Animated Laser Scanner */}
-                    <div className="relative w-24 h-24 bg-white p-2 rounded-xl shrink-0 flex items-center justify-center shadow-md">
-                      <QRCodeSVG value="peergear://verify-pass/8492" size={80} level="M" fgColor="#090a0f" bgColor="#ffffff" />
-                      {/* Laser Scan Line Animation */}
-                      <div className="absolute left-1 right-1 h-0.5 bg-gradient-to-r from-transparent via-emerald-500 to-transparent shadow-[0_0_8px_#10b981] animate-laser-scan pointer-events-none"></div>
-                    </div>
-
-                    {/* Digital Pass Details */}
-                    <div className="flex-1 pl-3 text-left relative z-10 flex flex-col justify-between h-24">
-                      <div>
-                        <span className="text-[9px] font-black uppercase text-zinc-400 tracking-wider block">Encrypted Pass</span>
-                        <span className="text-[11px] font-bold text-white block">Hostel Handover</span>
-                      </div>
-
-                      <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-1.5 text-center">
-                        <span className="text-[9px] text-zinc-400 block font-semibold">Pickup OTP</span>
-                        <span className="font-mono text-sm font-black text-emerald-400 tracking-widest block">8 4 9 2</span>
-                      </div>
-
-                      <span className="text-[9px] text-zinc-500 flex items-center space-x-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        <span>Ready for Scan</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Text & Content */}
-                  <h3 className="font-black text-zinc-950 dark:text-white text-base mb-1 tracking-tight">Dynamic Handover Pass</h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                    Encrypted QR pass and 4-digit OTP ensure equipment only changes hands between verified university students.
-                  </p>
-                </div>
-
-                <div className="mt-4 pt-3.5 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                  <span>OTP Handover Protocol</span>
-                  <KeyRound className="w-4 h-4 text-indigo-500" />
-                </div>
-              </div>
-
-              {/* Card 3: Condition Inspector */}
-              <div className="bento-card p-5 flex flex-col justify-between group">
-                <div>
-                  {/* Animated Picture / Visual Mockup */}
-                  <div className="h-44 rounded-2xl bg-zinc-950 border border-zinc-800 p-2.5 mb-4 relative overflow-hidden flex gap-2 shadow-inner">
-                    <div className="absolute inset-0 bg-dark-grid opacity-20 pointer-events-none"></div>
-                    
-                    {/* Photo 1: Pickup Snapshot with Scanner Overlay */}
-                    <div className="flex-1 rounded-xl overflow-hidden relative border border-zinc-800 bg-zinc-900 group-hover:scale-102 transition-transform">
-                      <img
-                        src="https://images.unsplash.com/photo-1594980596870-8aa52a78d8cd?w=300&auto=format&fit=crop&q=80"
-                        alt="Pickup Condition Scan"
-                        className="w-full h-full object-cover opacity-80"
-                      />
-                      <div className="absolute top-1.5 left-1.5 bg-black/80 backdrop-blur-xs text-[8px] font-black text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30">
-                        Pickup 10:14 AM
-                      </div>
-                      {/* Viewfinder crosshair */}
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="w-8 h-8 border border-emerald-400/50 rounded flex items-center justify-center animate-pulse">
-                          <div className="w-1 h-1 bg-emerald-400 rounded-full"></div>
+                      {/* Top Vault Bar */}
+                      <div className="flex items-center justify-between relative z-10">
+                        <div className="flex items-center space-x-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                          <span className="text-xs font-black text-emerald-400 uppercase tracking-wider">ICICI Escrow Vault</span>
                         </div>
+                        <span className="text-[10px] font-mono text-zinc-300 bg-zinc-800 px-2 py-0.5 rounded-md border border-zinc-700 font-bold">
+                          LOCK STATUS: ACTIVE
+                        </span>
                       </div>
-                      <div className="absolute bottom-1.5 left-1.5 right-1.5 bg-emerald-950/80 backdrop-blur-xs text-[8px] font-bold text-emerald-300 text-center py-0.5 rounded">
-                        Mint Condition ✓
-                      </div>
-                    </div>
 
-                    {/* Photo 2: Return Snapshot */}
-                    <div className="flex-1 rounded-xl overflow-hidden relative border border-zinc-800 bg-zinc-900 group-hover:scale-102 transition-transform">
-                      <img
-                        src="https://images.unsplash.com/photo-1584467735871-8e85353a8413?w=300&auto=format&fit=crop&q=80"
-                        alt="Return Condition Scan"
-                        className="w-full h-full object-cover opacity-80"
-                      />
-                      <div className="absolute top-1.5 left-1.5 bg-black/80 backdrop-blur-xs text-[8px] font-black text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30">
-                        Return 04:30 PM
+                      {/* Centerpiece Shield & Live Escrow Balance */}
+                      <div className="my-auto text-center relative z-10 flex flex-col items-center">
+                        <div className="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mb-2 shadow-xl shadow-emerald-500/20 animate-float">
+                          <Lock className="w-8 h-8 stroke-[2.2]" />
+                        </div>
+                        <span className="font-mono text-xl sm:text-2xl font-black text-white tracking-tight">₹500.00 Security Deposit</span>
+                        <span className="text-xs text-emerald-400 font-semibold mt-0.5">Secure in Campus Custody &bull; 256-Bit Encrypted</span>
                       </div>
-                      <div className="absolute bottom-1.5 left-1.5 right-1.5 bg-emerald-950/80 backdrop-blur-xs text-[8px] font-bold text-emerald-300 text-center py-0.5 rounded">
-                        100% Matched ✓
+
+                      {/* Progress Timeline */}
+                      <div className="relative z-10 bg-zinc-900/90 rounded-xl p-3 border border-zinc-800 text-xs flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                          <span className="text-zinc-300 font-medium">Return Verified by Owner</span>
+                        </div>
+                        <span className="font-black text-emerald-400 flex items-center space-x-1.5">
+                          <span>100% Auto-Refunded</span>
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                        </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Text & Content */}
-                  <h3 className="font-black text-zinc-950 dark:text-white text-base mb-1 tracking-tight">Condition Inspector</h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                    Time-stamped photos recorded before and after rental. Zero disputes, complete equipment transparency.
-                  </p>
-                </div>
+                  {/* Content & Benefits (Right) */}
+                  <div className="lg:col-span-6 text-left space-y-4">
+                    <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider border border-emerald-500/20">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>Financial Custody Protocol</span>
+                    </div>
 
-                <div className="mt-4 pt-3.5 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs font-bold text-amber-600 dark:text-amber-400">
-                  <span>Damage Proof Ledger</span>
-                  <Camera className="w-4 h-4 text-amber-500" />
+                    <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-white leading-tight">
+                      100% Refundable Smart Escrow
+                    </h3>
+
+                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      Deposits are never paid directly to the gear owner. They are safely locked in platform escrow and automatically refunded to the borrower's wallet the minute the gear is returned in verified condition.
+                    </p>
+
+                    <div className="space-y-2 pt-2">
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                        <span><strong>Zero Deposit Theft:</strong> Owners cannot hold deposits hostage after rental completion.</span>
+                      </div>
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                        <span><strong>Automated Settlement:</strong> No manual paperwork or payment gateway delays.</span>
+                      </div>
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                        <span><strong>Bank-Grade Custody:</strong> Backed by structured institutional escrow accounts.</span>
+                      </div>
+                    </div>
+                  </div>
+
                 </div>
               </div>
+            </ScrollCard>
 
-              {/* Card 4: Instant B-Money Payouts */}
-              <div className="bento-card p-5 flex flex-col justify-between group">
-                <div>
-                  {/* Animated Picture / Visual Mockup */}
-                  <div className="h-44 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 border border-zinc-800 p-3 mb-4 relative overflow-hidden flex flex-col justify-between shadow-inner">
-                    <div className="absolute inset-0 bg-dark-grid opacity-25 pointer-events-none"></div>
+            {/* GIANT SCROLL CARD 2: Dynamic Handover Pass (Sliding from RIGHT on Scroll) */}
+            <ScrollCard direction="right" className="mb-14">
+              <div className="rounded-3xl p-6 sm:p-10 bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 shadow-xl shadow-zinc-950/5 relative overflow-hidden group">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                  
+                  {/* Content & Benefits (Left) */}
+                  <div className="lg:col-span-6 order-2 lg:order-1 text-left space-y-4">
+                    <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-black uppercase tracking-wider border border-indigo-500/20">
+                      <KeyRound className="w-3.5 h-3.5" />
+                      <span>Physical Handover Protocol</span>
+                    </div>
 
-                    {/* Push Notification Card */}
-                    <div className="bg-zinc-900/90 border border-zinc-800 rounded-xl p-2.5 relative z-10 shadow-lg animate-float-card">
-                      <div className="flex items-center justify-between mb-1">
-                        <div className="flex items-center space-x-1.5">
-                          <div className="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center text-white text-[9px] font-black">
-                            ✓
+                    <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-white leading-tight">
+                      Dynamic Handover Pass & OTP
+                    </h3>
+
+                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      Equipment handovers take place in person at designated campus hubs — hostel blocks, central library, or student centers. Both parties verify identity with a dynamic, time-limited QR pass and a 4-digit pickup OTP.
+                    </p>
+
+                    <div className="space-y-2 pt-2">
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                        <span><strong>In-Person Physical Exchange:</strong> Eliminates courier delays and shipping costs entirely.</span>
+                      </div>
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                        <span><strong>Dual-Blind Security:</strong> Gear custody only transfers when the OTP matches the owner's pass.</span>
+                      </div>
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                        <span><strong>Campus Closed Mesh:</strong> Only students verified on the same university node can transact.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Visual Presentation (Right) */}
+                  <div className="lg:col-span-6 order-1 lg:order-2 w-full">
+                    <div className="h-64 sm:h-76 rounded-2xl bg-zinc-950 border border-zinc-800 p-5 relative overflow-hidden flex items-center justify-between shadow-2xl">
+                      <div className="absolute inset-0 bg-dark-grid opacity-30 pointer-events-none"></div>
+
+                      {/* Giant QR Code with Animated Laser Sweep */}
+                      <div className="relative w-36 h-36 sm:w-40 sm:h-40 bg-white p-3 rounded-2xl shrink-0 flex items-center justify-center shadow-2xl">
+                        <QRCodeSVG value="rentaxe://verify-pass/8492" size={130} level="M" fgColor="#090a0f" bgColor="#ffffff" />
+                        {/* Laser Scan Line Animation */}
+                        <div className="absolute left-1 right-1 h-1 bg-gradient-to-r from-transparent via-emerald-500 to-transparent shadow-[0_0_12px_#10b981] animate-laser-scan pointer-events-none"></div>
+                      </div>
+
+                      {/* Digital Pass Details */}
+                      <div className="flex-1 pl-4 sm:pl-6 text-left relative z-10 flex flex-col justify-between h-36 sm:h-40">
+                        <div>
+                          <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider block">Encrypted Handover Pass</span>
+                          <span className="text-sm sm:text-base font-bold text-white block">Hostel Block Handover</span>
+                        </div>
+
+                        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5 text-center">
+                          <span className="text-[10px] text-zinc-400 block font-semibold mb-0.5">Pickup Verification OTP</span>
+                          <span className="font-mono text-xl sm:text-2xl font-black text-emerald-400 tracking-[0.25em] block">8 4 9 2</span>
+                        </div>
+
+                        <span className="text-[10px] text-zinc-400 flex items-center space-x-1.5 font-medium">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                          <span>Ready for Camera Scan</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </ScrollCard>
+
+            {/* GIANT SCROLL CARD 3: Condition Inspector (Sliding from LEFT on Scroll) */}
+            <ScrollCard direction="left" className="mb-14">
+              <div className="rounded-3xl p-6 sm:p-10 bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 shadow-xl shadow-zinc-950/5 relative overflow-hidden group">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                  
+                  {/* Visual Presentation (Left) */}
+                  <div className="lg:col-span-6 w-full">
+                    <div className="h-64 sm:h-76 rounded-2xl bg-zinc-950 border border-zinc-800 p-4 relative overflow-hidden flex gap-3 shadow-2xl">
+                      <div className="absolute inset-0 bg-dark-grid opacity-25 pointer-events-none"></div>
+
+                      {/* Photo 1: Pickup Snapshot with Scanner Overlay */}
+                      <div className="flex-1 rounded-xl overflow-hidden relative border border-zinc-800 bg-zinc-900">
+                        <img
+                          src="https://images.unsplash.com/photo-1594980596870-8aa52a78d8cd?w=400&auto=format&fit=crop&q=80"
+                          alt="Pickup Condition Scan"
+                          className="w-full h-full object-cover opacity-85"
+                        />
+                        <div className="absolute top-2 left-2 bg-black/85 backdrop-blur-xs text-[9px] font-black text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-500/40">
+                          Pickup 10:14 AM
+                        </div>
+                        {/* Viewfinder crosshair */}
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                          <div className="w-12 h-12 border border-emerald-400/60 rounded-lg flex items-center justify-center animate-pulse">
+                            <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></div>
                           </div>
-                          <span className="text-[10px] font-bold text-zinc-200">Payout Credited</span>
                         </div>
-                        <span className="text-[9px] text-zinc-500">Just now</span>
+                        <div className="absolute bottom-2 left-2 right-2 bg-emerald-950/90 backdrop-blur-xs text-[10px] font-bold text-emerald-300 text-center py-1 rounded-md border border-emerald-500/30">
+                          Mint Condition Verified ✓
+                        </div>
                       </div>
-                      <p className="font-mono text-sm font-black text-emerald-400">+₹450.00 IMPS Payout</p>
-                      <p className="text-[9px] text-zinc-400">Direct to UPI: student@oksbi</p>
-                    </div>
 
-                    {/* Gateway App Indicators */}
-                    <div className="relative z-10 flex items-center justify-between pt-1">
-                      <div className="flex items-center space-x-1">
-                        <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[8px] font-bold">GPay</span>
-                        <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[8px] font-bold">PhonePe</span>
-                        <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[8px] font-bold">Paytm</span>
+                      {/* Photo 2: Return Snapshot */}
+                      <div className="flex-1 rounded-xl overflow-hidden relative border border-zinc-800 bg-zinc-900">
+                        <img
+                          src="https://images.unsplash.com/photo-1584467735871-8e85353a8413?w=400&auto=format&fit=crop&q=80"
+                          alt="Return Condition Scan"
+                          className="w-full h-full object-cover opacity-85"
+                        />
+                        <div className="absolute top-2 left-2 bg-black/85 backdrop-blur-xs text-[9px] font-black text-amber-300 px-2 py-0.5 rounded-md border border-amber-500/40">
+                          Return 04:30 PM
+                        </div>
+                        <div className="absolute bottom-2 left-2 right-2 bg-emerald-950/90 backdrop-blur-xs text-[10px] font-bold text-emerald-300 text-center py-1 rounded-md border border-emerald-500/30">
+                          100% Matched &bull; Return Valid ✓
+                        </div>
                       </div>
-                      <span className="text-[9px] text-emerald-400 font-bold flex items-center space-x-0.5">
-                        <Zap className="w-2.5 h-2.5" />
-                        <span>0.4s Instant</span>
-                      </span>
                     </div>
                   </div>
 
-                  {/* Text & Content */}
-                  <h3 className="font-black text-zinc-950 dark:text-white text-base mb-1 tracking-tight">Instant B-Money Payouts</h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                    Earn money from your idle lab gear and cycles. Withdraw directly to Google Pay, PhonePe, or Bank in seconds.
-                  </p>
-                </div>
+                  {/* Content & Benefits (Right) */}
+                  <div className="lg:col-span-6 text-left space-y-4">
+                    <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-black uppercase tracking-wider border border-amber-500/20">
+                      <Camera className="w-3.5 h-3.5" />
+                      <span>Photographic Integrity Audit</span>
+                    </div>
 
-                <div className="mt-4 pt-3.5 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400">
-                  <span>Instant IMPS & UPI</span>
-                  <Wallet className="w-4 h-4 text-purple-500" />
+                    <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-white leading-tight">
+                      Damage-Proof Condition Inspector
+                    </h3>
+
+                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      Time-stamped photos recorded before and after rental sessions establish an immutable ledger. Zero disputes, zero false claims, and complete transparency for both borrower and owner.
+                    </p>
+
+                    <div className="space-y-2 pt-2">
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                        <span><strong>Pre-Existing Wear Protection:</strong> Borrowers are never blamed for old scratches or marks.</span>
+                      </div>
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                        <span><strong>Time-Stamped Visual Ledger:</strong> Irrefutable proof captured directly inside the app.</span>
+                      </div>
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                        <span><strong>Campus Admin Arbitration:</strong> 24-hour dispute settlement team protects honest students.</span>
+                      </div>
+                    </div>
+                  </div>
+
                 </div>
               </div>
+            </ScrollCard>
 
-            </div>
+            {/* GIANT SCROLL CARD 4: Instant B-Money Payouts (Sliding from RIGHT on Scroll) */}
+            <ScrollCard direction="right" className="mb-14">
+              <div className="rounded-3xl p-6 sm:p-10 bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 shadow-xl shadow-zinc-950/5 relative overflow-hidden group">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                  
+                  {/* Content & Benefits (Left) */}
+                  <div className="lg:col-span-6 order-2 lg:order-1 text-left space-y-4">
+                    <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-black uppercase tracking-wider border border-purple-500/20">
+                      <Wallet className="w-3.5 h-3.5" />
+                      <span>Student Income Protocol</span>
+                    </div>
+
+                    <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-white leading-tight">
+                      Instant B-Money Payouts
+                    </h3>
+
+                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      Earn passive income every semester from your idle calculators, lab coats, cycles, and project kits. Withdraw earnings directly to Google Pay, PhonePe, Paytm, or your bank account in 0.4 seconds.
+                    </p>
+
+                    <div className="space-y-2 pt-2">
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
+                        <span><strong>0.4s Instant Withdrawal:</strong> Direct IMPS settlement straight to your registered UPI ID.</span>
+                      </div>
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
+                        <span><strong>Multi-App Compatibility:</strong> Works natively with Google Pay, PhonePe, Paytm & BHIM.</span>
+                      </div>
+                      <div className="flex items-start space-x-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <CheckCircle2 className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
+                        <span><strong>Zero Hidden Deductions:</strong> Keep 100% of your listed daily rental earnings.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Visual Presentation (Right) */}
+                  <div className="lg:col-span-6 order-1 lg:order-2 w-full">
+                    <div className="h-64 sm:h-76 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 border border-zinc-800 p-5 relative overflow-hidden flex flex-col justify-between shadow-2xl">
+                      <div className="absolute inset-0 bg-dark-grid opacity-30 pointer-events-none"></div>
+
+                      {/* Push Notification Card */}
+                      <div className="bg-zinc-900/95 border border-zinc-800 rounded-2xl p-4 relative z-10 shadow-xl animate-float-card">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-white text-[10px] font-black">
+                              ✓
+                            </div>
+                            <span className="text-xs font-bold text-zinc-200">Payout Credited Instantly</span>
+                          </div>
+                          <span className="text-[10px] text-zinc-500">Just now</span>
+                        </div>
+                        <p className="font-mono text-xl sm:text-2xl font-black text-emerald-400">+₹450.00 IMPS Payout</p>
+                        <p className="text-[10px] text-zinc-400 mt-0.5">Direct to UPI: student@oksbi</p>
+                      </div>
+
+                      {/* Gateway App Indicators */}
+                      <div className="relative z-10 flex items-center justify-between pt-2">
+                        <div className="flex items-center space-x-1.5">
+                          <span className="px-2 py-1 rounded-md bg-zinc-800 text-zinc-200 text-[10px] font-bold border border-zinc-700">Google Pay</span>
+                          <span className="px-2 py-1 rounded-md bg-zinc-800 text-zinc-200 text-[10px] font-bold border border-zinc-700">PhonePe</span>
+                          <span className="px-2 py-1 rounded-md bg-zinc-800 text-zinc-200 text-[10px] font-bold border border-zinc-700">Paytm</span>
+                        </div>
+                        <span className="text-xs text-emerald-400 font-bold flex items-center space-x-1">
+                          <Zap className="w-3.5 h-3.5" />
+                          <span>0.4s Instant</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </ScrollCard>
+
           </div>
 
-          {/* Campus Gateway Callout (Public Visitor CTA) */}
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 mb-20">
-            <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-zinc-950 via-zinc-900 to-black border border-emerald-500/30 text-white text-center relative overflow-hidden shadow-2xl">
-              <div className="absolute top-0 right-1/4 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          {/* CAMPUS GATEWAY CALLOUT (PUBLIC VISITOR FINAL CTA) */}
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-20">
+            <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-zinc-950 via-zinc-900 to-black border border-emerald-500/40 text-white text-center relative overflow-hidden shadow-2xl">
+              <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
               
               <div className="relative z-10 max-w-2xl mx-auto space-y-4">
-                <span className="text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/30 inline-block">
-                  Closed University Network
+                <span className="text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 px-3.5 py-1.5 rounded-full border border-emerald-500/30 inline-block">
+                  Closed University Network &bull; Verified Students Only
                 </span>
                 <h2 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
                   Sign In to View & Rent Gear on Your Campus
                 </h2>
                 <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
-                  PeerGear protects university students with 100% refundable escrow and verified college ID cards. Log in with your campus account to browse your campus inventory and borrow from peers.
+                  RentAxe protects university students with 100% refundable escrow and verified college ID cards. Log in with your campus account to browse your campus inventory and borrow from peers.
                 </p>
                 <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
                   <button

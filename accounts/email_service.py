@@ -1,5 +1,5 @@
 """
-PeerGear Email Service Module
+RentAxe Email Service Module
 Dispatches high-security OTP emails for campus identity verification.
 Compatible with Gmail SMTP, university SMTP relays, or standard mail services.
 """
@@ -27,7 +27,7 @@ def _send_worker(subject, text_content, html_content, from_email, recipient_emai
     # 1. Primary Cloud Delivery: Resend HTTPS API (Port 443 - never blocked by cloud firewalls)
     resend_key = getattr(settings, 'RESEND_API_KEY', '') or os.getenv('RESEND_API_KEY', '').strip()
     if resend_key:
-        resend_from = getattr(settings, 'RESEND_FROM_EMAIL', '') or os.getenv('RESEND_FROM_EMAIL', 'PeerGear Campus <noreply@chatme.in>').strip()
+        resend_from = getattr(settings, 'RESEND_FROM_EMAIL', '') or os.getenv('RESEND_FROM_EMAIL', 'RentAxe Campus <noreply@chatme.in>').strip()
         try:
             payload = {
                 "from": resend_from,
@@ -69,7 +69,7 @@ def _send_worker(subject, text_content, html_content, from_email, recipient_emai
             headers={
                 "Reply-To": reply_to_email,
                 "X-Priority": "1",
-                "X-Mailer": "PeerGear Campus Mailer"
+                "X-Mailer": "RentAxe Campus Mailer"
             }
         )
         msg.attach_alternative(html_content, "text/html")
@@ -103,7 +103,7 @@ def send_verification_email(recipient_email: str, otp: str, student_name: str = 
 
         _RECENT_DISPATCHES[recipient_email] = {"timestamp": now, "otp": otp}
 
-    subject = f"PeerGear Campus Verification Code: {otp}"
+    subject = f"RentAxe Campus Verification Code: {otp}"
     from_email = settings.DEFAULT_FROM_EMAIL
 
     # Always log OTP in terminal so local testing / offline runs are verifiable
@@ -116,7 +116,7 @@ def send_verification_email(recipient_email: str, otp: str, student_name: str = 
     text_content = f"""
 Hello {student_name},
 
-Welcome to PeerGear - Campus Resource Exchange & Renting Platform!
+Welcome to RentAxe - Campus Resource Exchange & Renting Platform!
 
 Your 6-digit campus identity verification code is: {otp}
 
@@ -129,7 +129,7 @@ Notice: If this email landed in your Spam or Promotions folder, please mark it a
 If you did not request this code, please ignore this email.
 
 Best regards,
-PeerGear Campus Security Team
+RentAxe Campus Security Team
     """.strip()
 
     # Rich HTML Email Template
@@ -158,7 +158,7 @@ PeerGear Campus Security Team
 <body>
   <div class="container">
     <div class="header">
-      <h1>PeerGear Campus</h1>
+      <h1>RentAxe Campus</h1>
       <p>College Peer-to-Peer Resource Exchange &amp; Renting</p>
     </div>
     <div class="content">
@@ -182,7 +182,7 @@ PeerGear Campus Security Team
       </div>
     </div>
     <div class="footer">
-      PeerGear Campus Security &bull; This is an automated email sent to {recipient_email}.
+      RentAxe Campus Security &bull; This is an automated email sent to {recipient_email}.
     </div>
   </div>
 </body>

@@ -1328,7 +1328,7 @@ def admin_toggle_block_view(request, user_id):
             "recipient_id": oid,
             "type": "ACCOUNT_BLOCKED",
             "title": "Account Suspended",
-            "message": f"Your PeerGear account has been suspended by campus administration. Reason: {block_reason}",
+            "message": f"Your RentAxe account has been suspended by campus administration. Reason: {block_reason}",
             "is_read": False,
             "created_at": now
         })
@@ -1353,7 +1353,7 @@ def admin_toggle_block_view(request, user_id):
             "recipient_id": oid,
             "type": "ACCOUNT_UNBLOCKED",
             "title": "Account Restored",
-            "message": "Your PeerGear account suspension has been lifted. You can now access campus resources.",
+            "message": "Your RentAxe account suspension has been lifted. You can now access campus resources.",
             "is_read": False,
             "created_at": now
         })

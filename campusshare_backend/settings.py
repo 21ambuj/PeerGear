@@ -155,12 +155,12 @@ EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587').strip())
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').strip().lower() in ('true', '1', 'yes')
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '').strip()
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '').strip()
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', f'PeerGear Campus <{EMAIL_HOST_USER or "noreply.peergear@gmail.com"}>').strip()
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', f'RentAxe Campus <{EMAIL_HOST_USER or "noreply.rentaxe@gmail.com"}>').strip()
 EMAIL_TIMEOUT = 10
 
 # Resend HTTPS API Configuration (Runs over Port 443; never blocked on cloud free tiers)
 RESEND_API_KEY = os.getenv('RESEND_API_KEY', '').strip()
-RESEND_FROM_EMAIL = os.getenv('RESEND_FROM_EMAIL', 'PeerGear Campus <noreply@chatme.in>').strip()
+RESEND_FROM_EMAIL = os.getenv('RESEND_FROM_EMAIL', 'RentAxe Campus <noreply@chatme.in>').strip()
 
 # Upload Limits (Increased to 15MB to handle modern high-resolution smartphone camera photos)
 DATA_UPLOAD_MAX_MEMORY_SIZE = 15 * 1024 * 1024  # 15 MB

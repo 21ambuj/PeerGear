@@ -114,7 +114,7 @@ const Footer = ({ setActiveTab, onOpenAuth, user }) => {
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center space-x-2">
-                  <span className="text-lg font-black tracking-[-0.03em] text-white">PeerGear</span>
+                  <span className="text-lg font-black tracking-[-0.03em] text-white">RentAxe</span>
                   <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30">
                     CAMPUS
                   </span>
@@ -124,7 +124,7 @@ const Footer = ({ setActiveTab, onOpenAuth, user }) => {
             </div>
 
             <p className="text-xs text-zinc-400 leading-relaxed pr-2">
-              PeerGear is the campus resource-sharing network. Built with automated escrow, encrypted QR handover passes, and dual-party condition audits for university students.
+              RentAxe is the campus resource-sharing network. Built with automated escrow, encrypted QR handover passes, and dual-party condition audits for university students.
             </p>
 
             {/* Quick Action Button */}
@@ -346,7 +346,7 @@ const Footer = ({ setActiveTab, onOpenAuth, user }) => {
         <div className="mt-12 pt-6 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
           
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-            <span className="font-extrabold text-zinc-300 tracking-tight">PeerGear</span>
+            <span className="font-extrabold text-zinc-300 tracking-tight">RentAxe</span>
             <span>•</span>
             <span>Zero-Theft University Exchange & Escrow Network</span>
             <span>•</span>

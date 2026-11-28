@@ -211,7 +211,7 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
     }, 1400);
   };
 
-  const dynamicQrString = `upi://pay?pa=peergear.escrow@icici&pn=PeerGear%20Campus%20Escrow&am=${topupAmount}&cu=INR&tn=Campus%20Escrow%20Recharge`;
+  const dynamicQrString = `upi://pay?pa=rentaxe.escrow@icici&pn=RentAxe%20Campus%20Escrow&am=${topupAmount}&cu=INR&tn=Campus%20Escrow%20Recharge`;
 
   return (
     <div 

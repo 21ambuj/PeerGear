@@ -20,7 +20,7 @@ const LogoutConfirmModal = ({ isOpen, onClose, onConfirm }) => {
         </div>
 
         <div className="text-center mb-6">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-100 mb-1.5">Sign Out of PeerGear?</h3>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-100 mb-1.5">Sign Out of RentAxe?</h3>
           <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed max-w-xs mx-auto">
             Are you sure you want to log out? Any active rentals, listed items, and wallet deposits will remain safely stored.
           </p>

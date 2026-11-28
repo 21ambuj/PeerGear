@@ -243,7 +243,7 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
             </button>
           </div>
         ) : bookingResult ? (
-          /* Booking Success State with PeerGear Dynamic QR Handover Pass */
+          /* Booking Success State with RentAxe Dynamic QR Handover Pass */
           <div className="p-6 text-center">
             <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-950/60 rounded-full flex items-center justify-center mx-auto mb-3 text-emerald-600 dark:text-emerald-400 shadow-inner">
               <CheckCircle2 className="w-9 h-9" />
@@ -257,14 +257,14 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
             <div className="bg-gradient-to-b from-indigo-50/80 to-purple-50/80 dark:from-zinc-900 dark:to-zinc-850 border border-indigo-200/80 dark:border-zinc-750 rounded-3xl p-4 mb-4 text-center">
               <div className="inline-flex items-center space-x-1.5 bg-indigo-600 text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full mb-3 shadow-xs">
                 <Sparkles className="w-3 h-3 text-amber-300" />
-                <span>PeerGear Dynamic QR Pass</span>
+                <span>RentAxe Dynamic QR Pass</span>
               </div>
 
               {/* QR Code Container */}
               <div className="w-44 h-44 bg-white p-3 rounded-2xl shadow-md border border-slate-200 dark:border-zinc-700 mx-auto mb-3 flex items-center justify-center">
                 <QRCodeSVG
                   value={JSON.stringify({
-                    app: "PeerGear",
+                    app: "RentAxe",
                     type: "HANDOVER_VERIFY",
                     rental_id: String(bookingResult._id || item._id),
                     otp: String(bookingResult.handover_otp),

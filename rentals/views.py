@@ -53,7 +53,7 @@ def create_rental_booking(request):
         return blocked_err
 
     # Enforce Student ID Card verification check
-    id_err = check_user_id_verified(user, "rent equipment on PeerGear")
+    id_err = check_user_id_verified(user, "rent equipment on RentAxe")
     if id_err:
         return id_err
 
