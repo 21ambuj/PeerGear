@@ -17,8 +17,8 @@ from accounts.utils import hash_password
 
 def setup_admin():
     users_col = get_users_collection()
-    admin_email = "admin@college.edu"
-    admin_pass = "AdminPassword123!"
+    admin_email = "adminrentaxe@gmail.com"
+    admin_pass = "adminrentaxe563"
     
     existing = users_col.find_one({"email": admin_email})
     if existing:
@@ -26,27 +26,27 @@ def setup_admin():
             {"_id": existing["_id"]},
             {
                 "$set": {
-                    "name": "Prof. D. Sen (Campus Admin)",
+                    "name": "RentAxe Platform Admin",
                     "password_hash": hash_password(admin_pass),
                     "role": "ADMIN",
-                    "college_id": "ADMIN001",
+                    "college_id": "ADMIN-RENTAXE",
                     "is_verified": True,
                     "is_email_verified": True,
                     "is_blocked": False,
                     "phone": "+91 9876500000",
-                    "hostel_block": "Faculty Administration Block, R-101"
+                    "hostel_block": "Central Admin Hub, Room 101"
                 }
             }
         )
         print(f"Updated existing admin user: {admin_email}")
     else:
         admin_doc = {
-            "name": "Prof. D. Sen (Campus Admin)",
+            "name": "RentAxe Platform Admin",
             "email": admin_email,
             "password_hash": hash_password(admin_pass),
-            "college_id": "ADMIN001",
+            "college_id": "ADMIN-RENTAXE",
             "phone": "+91 9876500000",
-            "hostel_block": "Faculty Administration Block, R-101",
+            "hostel_block": "Central Admin Hub, Room 101",
             "role": "ADMIN",
             "is_verified": True,
             "is_email_verified": True,

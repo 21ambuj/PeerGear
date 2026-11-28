@@ -1,13 +1,14 @@
 """
-Full Database Wipe & Admin Initialization Script
-Wipes all student data, items, rentals, disputes, notifications, wallet transactions,
-email OTPs, categories, and uploaded ID documents.
-Re-creates the clean administrator account: admin@college.edu / AdminPassword123!
+Full Database Wipe & Clean Admin Initialization Script
+Wipes all user data, items, rentals, disputes, notifications, wallet transactions,
+item requests, email OTPs, and uploaded ID card documents.
+Creates the official administrator account:
+  Email: adminrentaxe@gmail.com
+  Password: adminrentaxe563
 """
 
 import os
 import sys
-import shutil
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -21,9 +22,10 @@ django.setup()
 from campusshare_backend.db import get_db
 from accounts.utils import hash_password
 
-def wipe_all():
+def wipe_and_init():
     db = get_db()
-    collections = [
+    
+    collections_to_wipe = [
         'users',
         'items',
         'rentals',
@@ -31,19 +33,18 @@ def wipe_all():
         'item_requests',
         'wallet_transactions',
         'notifications',
-        'email_otps',
-        'categories'
+        'email_otps'
     ]
 
-    print("=" * 60)
-    print("      WIPING ALL DATABASE COLLECTIONS")
-    print("=" * 60)
+    print("=" * 65)
+    print("      RENT-AXE: COMPLETE PLATFORM DATABASE WIPE")
+    print("=" * 65)
 
-    for col_name in collections:
+    for col_name in collections_to_wipe:
         res = db[col_name].delete_many({})
-        print(f"[-] Cleared {res.deleted_count:>4} documents from '{col_name}'")
+        print(f"[-] Cleared {res.deleted_count:>4} documents from collection '{col_name}'")
 
-    # Clean uploaded media files
+    # Clean uploaded media ID card files
     media_id_cards = BASE_DIR / "media" / "id_cards"
     deleted_files = 0
     if media_id_cards.exists():
@@ -56,16 +57,17 @@ def wipe_all():
                     print(f"Could not delete {file_path.name}: {e}")
     print(f"[-] Deleted {deleted_files} uploaded ID card files from media/id_cards/")
 
-    # Re-create fresh Admin User
-    admin_email = "admin@college.edu"
-    admin_pass = "AdminPassword123!"
+    # Create Fresh Administrator Account
+    admin_email = "adminrentaxe@gmail.com"
+    admin_pass = "adminrentaxe563"
     admin_doc = {
-        "name": "Prof. D. Sen (Campus Admin)",
+        "name": "RentAxe Platform Admin",
         "email": admin_email,
         "password_hash": hash_password(admin_pass),
-        "college_id": "ADMIN001",
+        "college_id": "ADMIN-RENTAXE",
         "phone": "+91 9876500000",
-        "hostel_block": "Faculty Administration Block, R-101",
+        "campus_name": "Indian Institute of Technology (IIT) Delhi",
+        "hostel_block": "Central Admin Hub, Room 101",
         "role": "ADMIN",
         "is_verified": True,
         "is_email_verified": True,
@@ -76,12 +78,17 @@ def wipe_all():
         "wallet_balance": 10000.0,
         "created_at": datetime.now(timezone.utc)
     }
+    
     db['users'].insert_one(admin_doc)
-    print(f"[+] Recreated official Administrator: {admin_email}")
+    print(f"[✓] Successfully created official Administrator account:")
+    print(f"    Email:    {admin_email}")
+    print(f"    Password: {admin_pass}")
+    print(f"    Role:     ADMIN")
 
-    print("=" * 60)
-    print("DATABASE COMPLETELY CLEAN & READY FOR FRESH LIVE USE!")
-    print("=" * 60)
+    print("=" * 65)
+    print("ALL STUDENT DATA, ITEMS, AND RENTALS WIPED CLEAN!")
+    print("ADMIN ACCESS INITIALIZED WITH REQUESTED CREDENTIALS.")
+    print("=" * 65)
 
 if __name__ == "__main__":
-    wipe_all()
+    wipe_and_init()
