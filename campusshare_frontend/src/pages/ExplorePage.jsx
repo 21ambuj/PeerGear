@@ -91,6 +91,8 @@ const HERO_FEATURED_GEAR = [
   }
 ];
 
+const ScrollCardContext = React.createContext(false);
+
 const ScrollCard = ({ children, direction = 'left', className = '' }) => {
   const [isVisible, setIsVisible] = useState(false);
   const cardRef = useRef(null);
@@ -121,19 +123,41 @@ const ScrollCard = ({ children, direction = 'left', className = '' }) => {
   }, []);
 
   return (
-    <div
-      ref={cardRef}
-      className={`transform transition-all duration-1000 cubic-bezier(0.16, 1, 0.3, 1) ${
-        isVisible
-          ? 'opacity-100 translate-x-0 translate-y-0 scale-100'
-          : direction === 'left'
-          ? 'opacity-0 -translate-x-12 sm:-translate-x-24 scale-[0.97]'
-          : direction === 'right'
-          ? 'opacity-0 translate-x-12 sm:translate-x-24 scale-[0.97]'
-          : 'opacity-0 translate-y-16 scale-[0.97]'
-      } ${className}`}
-    >
-      {children}
+    <ScrollCardContext.Provider value={isVisible}>
+      <div
+        ref={cardRef}
+        className={`transform transition-all duration-1000 cubic-bezier(0.16, 1, 0.3, 1) ${
+          isVisible
+            ? 'opacity-100 translate-x-0 translate-y-0 scale-100'
+            : direction === 'left'
+            ? 'opacity-0 -translate-x-8 sm:-translate-x-14 scale-[0.98]'
+            : direction === 'right'
+            ? 'opacity-0 translate-x-8 sm:translate-x-14 scale-[0.98]'
+            : 'opacity-0 translate-y-12 scale-[0.98]'
+        } ${className}`}
+      >
+        {children}
+      </div>
+    </ScrollCardContext.Provider>
+  );
+};
+
+const FlyingCardVisual = ({ children, flyFrom = 'left', className = '' }) => {
+  const isVisible = React.useContext(ScrollCardContext);
+
+  return (
+    <div className="flying-visual-container w-full">
+      <div
+        className={`transform transition-all duration-1000 cubic-bezier(0.19, 1, 0.22, 1) delay-150 flying-image-idle ${
+          isVisible
+            ? 'opacity-100 translate-x-0 translate-y-0 scale-100 rotate-0 [transform:perspective(1200px)_rotateX(0deg)_rotateY(0deg)] shadow-2xl'
+            : flyFrom === 'left'
+            ? 'opacity-0 -translate-x-24 sm:-translate-x-36 translate-y-16 scale-90 -rotate-6 [transform:perspective(1200px)_rotateY(18deg)_rotateX(-10deg)] shadow-none'
+            : 'opacity-0 translate-x-24 sm:translate-x-36 translate-y-16 scale-90 rotate-6 [transform:perspective(1200px)_rotateY(-18deg)_rotateX(-10deg)] shadow-none'
+        } ${className}`}
+      >
+        {children}
+      </div>
     </div>
   );
 };
@@ -667,43 +691,47 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
               <div className="rounded-3xl p-6 sm:p-10 bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 shadow-xl shadow-zinc-950/5 relative overflow-hidden group">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                   
-                  {/* Visual Presentation (Left) */}
-                  <div className="lg:col-span-6 w-full">
-                    <div className="h-64 sm:h-76 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 border border-zinc-800 p-5 relative overflow-hidden flex flex-col justify-between shadow-2xl">
-                      <div className="absolute inset-0 bg-dark-grid opacity-35 pointer-events-none"></div>
+                  {/* Visual Presentation (Left) - Flying on Scroll */}
+                  <div className="lg:col-span-6 w-full flex items-center justify-center">
+                    <FlyingCardVisual flyFrom="left">
+                      <div className="h-64 sm:h-76 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 border border-zinc-800 p-5 relative overflow-hidden flex flex-col justify-between shadow-2xl">
+                        {/* High-res hardware vault image overlay */}
+                        <div className="absolute inset-0 bg-cover bg-center opacity-15 pointer-events-none mix-blend-luminosity" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&auto=format&fit=crop&q=80')` }}></div>
+                        <div className="absolute inset-0 bg-dark-grid opacity-35 pointer-events-none"></div>
 
-                      {/* Top Vault Bar */}
-                      <div className="flex items-center justify-between relative z-10">
-                        <div className="flex items-center space-x-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-                          <span className="text-xs font-black text-emerald-400 uppercase tracking-wider">ICICI Escrow Vault</span>
+                        {/* Top Vault Bar */}
+                        <div className="flex items-center justify-between relative z-10">
+                          <div className="flex items-center space-x-2">
+                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span className="text-xs font-black text-emerald-400 uppercase tracking-wider">ICICI Escrow Vault</span>
+                          </div>
+                          <span className="text-[10px] font-mono text-zinc-300 bg-zinc-800 px-2 py-0.5 rounded-md border border-zinc-700 font-bold">
+                            LOCK STATUS: ACTIVE
+                          </span>
                         </div>
-                        <span className="text-[10px] font-mono text-zinc-300 bg-zinc-800 px-2 py-0.5 rounded-md border border-zinc-700 font-bold">
-                          LOCK STATUS: ACTIVE
-                        </span>
-                      </div>
 
-                      {/* Centerpiece Shield & Live Escrow Balance */}
-                      <div className="my-auto text-center relative z-10 flex flex-col items-center">
-                        <div className="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mb-2 shadow-xl shadow-emerald-500/20 animate-float">
-                          <Lock className="w-8 h-8 stroke-[2.2]" />
+                        {/* Centerpiece Shield & Live Escrow Balance */}
+                        <div className="my-auto text-center relative z-10 flex flex-col items-center">
+                          <div className="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mb-2 shadow-xl shadow-emerald-500/20 animate-float">
+                            <Lock className="w-8 h-8 stroke-[2.2]" />
+                          </div>
+                          <span className="font-mono text-xl sm:text-2xl font-black text-white tracking-tight">₹500.00 Security Deposit</span>
+                          <span className="text-xs text-emerald-400 font-semibold mt-0.5">Secure in Campus Custody &bull; 256-Bit Encrypted</span>
                         </div>
-                        <span className="font-mono text-xl sm:text-2xl font-black text-white tracking-tight">₹500.00 Security Deposit</span>
-                        <span className="text-xs text-emerald-400 font-semibold mt-0.5">Secure in Campus Custody &bull; 256-Bit Encrypted</span>
-                      </div>
 
-                      {/* Progress Timeline */}
-                      <div className="relative z-10 bg-zinc-900/90 rounded-xl p-3 border border-zinc-800 text-xs flex items-center justify-between">
-                        <div className="flex items-center space-x-2">
-                          <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                          <span className="text-zinc-300 font-medium">Return Verified by Owner</span>
+                        {/* Progress Timeline */}
+                        <div className="relative z-10 bg-zinc-900/90 rounded-xl p-3 border border-zinc-800 text-xs flex items-center justify-between">
+                          <div className="flex items-center space-x-2">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span className="text-zinc-300 font-medium">Return Verified by Owner</span>
+                          </div>
+                          <span className="font-black text-emerald-400 flex items-center space-x-1.5">
+                            <span>100% Auto-Refunded</span>
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          </span>
                         </div>
-                        <span className="font-black text-emerald-400 flex items-center space-x-1.5">
-                          <span>100% Auto-Refunded</span>
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        </span>
                       </div>
-                    </div>
+                    </FlyingCardVisual>
                   </div>
 
                   {/* Content & Benefits (Right) */}
@@ -777,36 +805,40 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
                     </div>
                   </div>
 
-                  {/* Visual Presentation (Right) */}
-                  <div className="lg:col-span-6 order-1 lg:order-2 w-full">
-                    <div className="h-64 sm:h-76 rounded-2xl bg-zinc-950 border border-zinc-800 p-5 relative overflow-hidden flex items-center justify-between shadow-2xl">
-                      <div className="absolute inset-0 bg-dark-grid opacity-30 pointer-events-none"></div>
+                  {/* Visual Presentation (Right) - Flying on Scroll */}
+                  <div className="lg:col-span-6 order-1 lg:order-2 w-full flex items-center justify-center">
+                    <FlyingCardVisual flyFrom="right">
+                      <div className="h-64 sm:h-76 rounded-2xl bg-zinc-950 border border-zinc-800 p-5 relative overflow-hidden flex items-center justify-between shadow-2xl">
+                        {/* Student campus life image overlay */}
+                        <div className="absolute inset-0 bg-cover bg-center opacity-15 pointer-events-none mix-blend-luminosity" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80')` }}></div>
+                        <div className="absolute inset-0 bg-dark-grid opacity-30 pointer-events-none"></div>
 
-                      {/* Giant QR Code with Animated Laser Sweep */}
-                      <div className="relative w-36 h-36 sm:w-40 sm:h-40 bg-white p-3 rounded-2xl shrink-0 flex items-center justify-center shadow-2xl">
-                        <QRCodeSVG value="rentaxe://verify-pass/8492" size={130} level="M" fgColor="#090a0f" bgColor="#ffffff" />
-                        {/* Laser Scan Line Animation */}
-                        <div className="absolute left-1 right-1 h-1 bg-gradient-to-r from-transparent via-emerald-500 to-transparent shadow-[0_0_12px_#10b981] animate-laser-scan pointer-events-none"></div>
-                      </div>
-
-                      {/* Digital Pass Details */}
-                      <div className="flex-1 pl-4 sm:pl-6 text-left relative z-10 flex flex-col justify-between h-36 sm:h-40">
-                        <div>
-                          <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider block">Encrypted Handover Pass</span>
-                          <span className="text-sm sm:text-base font-bold text-white block">Hostel Block Handover</span>
+                        {/* Giant QR Code with Animated Laser Sweep */}
+                        <div className="relative w-36 h-36 sm:w-40 sm:h-40 bg-white p-3 rounded-2xl shrink-0 flex items-center justify-center shadow-2xl">
+                          <QRCodeSVG value="rentaxe://verify-pass/8492" size={130} level="M" fgColor="#090a0f" bgColor="#ffffff" />
+                          {/* Laser Scan Line Animation */}
+                          <div className="absolute left-1 right-1 h-1 bg-gradient-to-r from-transparent via-emerald-500 to-transparent shadow-[0_0_12px_#10b981] animate-laser-scan pointer-events-none"></div>
                         </div>
 
-                        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5 text-center">
-                          <span className="text-[10px] text-zinc-400 block font-semibold mb-0.5">Pickup Verification OTP</span>
-                          <span className="font-mono text-xl sm:text-2xl font-black text-emerald-400 tracking-[0.25em] block">8 4 9 2</span>
-                        </div>
+                        {/* Digital Pass Details */}
+                        <div className="flex-1 pl-4 sm:pl-6 text-left relative z-10 flex flex-col justify-between h-36 sm:h-40">
+                          <div>
+                            <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider block">Encrypted Handover Pass</span>
+                            <span className="text-sm sm:text-base font-bold text-white block">Hostel Block Handover</span>
+                          </div>
 
-                        <span className="text-[10px] text-zinc-400 flex items-center space-x-1.5 font-medium">
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                          <span>Ready for Camera Scan</span>
-                        </span>
+                          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5 text-center">
+                            <span className="text-[10px] text-zinc-400 block font-semibold mb-0.5">Pickup Verification OTP</span>
+                            <span className="font-mono text-xl sm:text-2xl font-black text-emerald-400 tracking-[0.25em] block">8 4 9 2</span>
+                          </div>
+
+                          <span className="text-[10px] text-zinc-400 flex items-center space-x-1.5 font-medium">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span>Ready for Camera Scan</span>
+                          </span>
+                        </div>
                       </div>
-                    </div>
+                    </FlyingCardVisual>
                   </div>
 
                 </div>
@@ -818,47 +850,49 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
               <div className="rounded-3xl p-6 sm:p-10 bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 shadow-xl shadow-zinc-950/5 relative overflow-hidden group">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                   
-                  {/* Visual Presentation (Left) */}
-                  <div className="lg:col-span-6 w-full">
-                    <div className="h-64 sm:h-76 rounded-2xl bg-zinc-950 border border-zinc-800 p-4 relative overflow-hidden flex gap-3 shadow-2xl">
-                      <div className="absolute inset-0 bg-dark-grid opacity-25 pointer-events-none"></div>
+                  {/* Visual Presentation (Left) - Flying on Scroll */}
+                  <div className="lg:col-span-6 w-full flex items-center justify-center">
+                    <FlyingCardVisual flyFrom="left">
+                      <div className="h-64 sm:h-76 rounded-2xl bg-zinc-950 border border-zinc-800 p-4 relative overflow-hidden flex gap-3 shadow-2xl">
+                        <div className="absolute inset-0 bg-dark-grid opacity-25 pointer-events-none"></div>
 
-                      {/* Photo 1: Pickup Snapshot with Scanner Overlay */}
-                      <div className="flex-1 rounded-xl overflow-hidden relative border border-zinc-800 bg-zinc-900">
-                        <img
-                          src="https://images.unsplash.com/photo-1594980596870-8aa52a78d8cd?w=400&auto=format&fit=crop&q=80"
-                          alt="Pickup Condition Scan"
-                          className="w-full h-full object-cover opacity-85"
-                        />
-                        <div className="absolute top-2 left-2 bg-black/85 backdrop-blur-xs text-[9px] font-black text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-500/40">
-                          Pickup 10:14 AM
-                        </div>
-                        {/* Viewfinder crosshair */}
-                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                          <div className="w-12 h-12 border border-emerald-400/60 rounded-lg flex items-center justify-center animate-pulse">
-                            <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></div>
+                        {/* Photo 1: Pickup Snapshot with Scanner Overlay */}
+                        <div className="flex-1 rounded-xl overflow-hidden relative border border-zinc-800 bg-zinc-900">
+                          <img
+                            src="https://images.unsplash.com/photo-1594980596870-8aa52a78d8cd?w=400&auto=format&fit=crop&q=80"
+                            alt="Pickup Condition Scan"
+                            className="w-full h-full object-cover opacity-85"
+                          />
+                          <div className="absolute top-2 left-2 bg-black/85 backdrop-blur-xs text-[9px] font-black text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-500/40">
+                            Pickup 10:14 AM
+                          </div>
+                          {/* Viewfinder crosshair */}
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div className="w-12 h-12 border border-emerald-400/60 rounded-lg flex items-center justify-center animate-pulse">
+                              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></div>
+                            </div>
+                          </div>
+                          <div className="absolute bottom-2 left-2 right-2 bg-emerald-950/90 backdrop-blur-xs text-[10px] font-bold text-emerald-300 text-center py-1 rounded-md border border-emerald-500/30">
+                            Mint Condition Verified ✓
                           </div>
                         </div>
-                        <div className="absolute bottom-2 left-2 right-2 bg-emerald-950/90 backdrop-blur-xs text-[10px] font-bold text-emerald-300 text-center py-1 rounded-md border border-emerald-500/30">
-                          Mint Condition Verified ✓
-                        </div>
-                      </div>
 
-                      {/* Photo 2: Return Snapshot */}
-                      <div className="flex-1 rounded-xl overflow-hidden relative border border-zinc-800 bg-zinc-900">
-                        <img
-                          src="https://images.unsplash.com/photo-1584467735871-8e85353a8413?w=400&auto=format&fit=crop&q=80"
-                          alt="Return Condition Scan"
-                          className="w-full h-full object-cover opacity-85"
-                        />
-                        <div className="absolute top-2 left-2 bg-black/85 backdrop-blur-xs text-[9px] font-black text-amber-300 px-2 py-0.5 rounded-md border border-amber-500/40">
-                          Return 04:30 PM
-                        </div>
-                        <div className="absolute bottom-2 left-2 right-2 bg-emerald-950/90 backdrop-blur-xs text-[10px] font-bold text-emerald-300 text-center py-1 rounded-md border border-emerald-500/30">
-                          100% Matched &bull; Return Valid ✓
+                        {/* Photo 2: Return Snapshot */}
+                        <div className="flex-1 rounded-xl overflow-hidden relative border border-zinc-800 bg-zinc-900">
+                          <img
+                            src="https://images.unsplash.com/photo-1584467735871-8e85353a8413?w=400&auto=format&fit=crop&q=80"
+                            alt="Return Condition Scan"
+                            className="w-full h-full object-cover opacity-85"
+                          />
+                          <div className="absolute top-2 left-2 bg-black/85 backdrop-blur-xs text-[9px] font-black text-amber-300 px-2 py-0.5 rounded-md border border-amber-500/40">
+                            Return 04:30 PM
+                          </div>
+                          <div className="absolute bottom-2 left-2 right-2 bg-emerald-950/90 backdrop-blur-xs text-[10px] font-bold text-emerald-300 text-center py-1 rounded-md border border-emerald-500/30">
+                            100% Matched &bull; Return Valid ✓
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    </FlyingCardVisual>
                   </div>
 
                   {/* Content & Benefits (Right) */}
@@ -932,39 +966,43 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
                     </div>
                   </div>
 
-                  {/* Visual Presentation (Right) */}
-                  <div className="lg:col-span-6 order-1 lg:order-2 w-full">
-                    <div className="h-64 sm:h-76 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 border border-zinc-800 p-5 relative overflow-hidden flex flex-col justify-between shadow-2xl">
-                      <div className="absolute inset-0 bg-dark-grid opacity-30 pointer-events-none"></div>
+                  {/* Visual Presentation (Right) - Flying on Scroll */}
+                  <div className="lg:col-span-6 order-1 lg:order-2 w-full flex items-center justify-center">
+                    <FlyingCardVisual flyFrom="right">
+                      <div className="h-64 sm:h-76 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 border border-zinc-800 p-5 relative overflow-hidden flex flex-col justify-between shadow-2xl">
+                        {/* Digital finance image overlay */}
+                        <div className="absolute inset-0 bg-cover bg-center opacity-15 pointer-events-none mix-blend-luminosity" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=800&auto=format&fit=crop&q=80')` }}></div>
+                        <div className="absolute inset-0 bg-dark-grid opacity-30 pointer-events-none"></div>
 
-                      {/* Push Notification Card */}
-                      <div className="bg-zinc-900/95 border border-zinc-800 rounded-2xl p-4 relative z-10 shadow-xl animate-float-card">
-                        <div className="flex items-center justify-between mb-1.5">
-                          <div className="flex items-center space-x-2">
-                            <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-white text-[10px] font-black">
-                              ✓
+                        {/* Push Notification Card */}
+                        <div className="bg-zinc-900/95 border border-zinc-800 rounded-2xl p-4 relative z-10 shadow-xl animate-float-card">
+                          <div className="flex items-center justify-between mb-1.5">
+                            <div className="flex items-center space-x-2">
+                              <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-white text-[10px] font-black">
+                                ✓
+                              </div>
+                              <span className="text-xs font-bold text-zinc-200">Payout Credited Instantly</span>
                             </div>
-                            <span className="text-xs font-bold text-zinc-200">Payout Credited Instantly</span>
+                            <span className="text-[10px] text-zinc-500">Just now</span>
                           </div>
-                          <span className="text-[10px] text-zinc-500">Just now</span>
+                          <p className="font-mono text-xl sm:text-2xl font-black text-emerald-400">+₹450.00 IMPS Payout</p>
+                          <p className="text-[10px] text-zinc-400 mt-0.5">Direct to UPI: student@oksbi</p>
                         </div>
-                        <p className="font-mono text-xl sm:text-2xl font-black text-emerald-400">+₹450.00 IMPS Payout</p>
-                        <p className="text-[10px] text-zinc-400 mt-0.5">Direct to UPI: student@oksbi</p>
-                      </div>
 
-                      {/* Gateway App Indicators */}
-                      <div className="relative z-10 flex items-center justify-between pt-2">
-                        <div className="flex items-center space-x-1.5">
-                          <span className="px-2 py-1 rounded-md bg-zinc-800 text-zinc-200 text-[10px] font-bold border border-zinc-700">Google Pay</span>
-                          <span className="px-2 py-1 rounded-md bg-zinc-800 text-zinc-200 text-[10px] font-bold border border-zinc-700">PhonePe</span>
-                          <span className="px-2 py-1 rounded-md bg-zinc-800 text-zinc-200 text-[10px] font-bold border border-zinc-700">Paytm</span>
+                        {/* Gateway App Indicators */}
+                        <div className="relative z-10 flex items-center justify-between pt-2">
+                          <div className="flex items-center space-x-1.5">
+                            <span className="px-2 py-1 rounded-md bg-zinc-800 text-zinc-200 text-[10px] font-bold border border-zinc-700">Google Pay</span>
+                            <span className="px-2 py-1 rounded-md bg-zinc-800 text-zinc-200 text-[10px] font-bold border border-zinc-700">PhonePe</span>
+                            <span className="px-2 py-1 rounded-md bg-zinc-800 text-zinc-200 text-[10px] font-bold border border-zinc-700">Paytm</span>
+                          </div>
+                          <span className="text-xs text-emerald-400 font-bold flex items-center space-x-1">
+                            <Zap className="w-3.5 h-3.5" />
+                            <span>0.4s Instant</span>
+                          </span>
                         </div>
-                        <span className="text-xs text-emerald-400 font-bold flex items-center space-x-1">
-                          <Zap className="w-3.5 h-3.5" />
-                          <span>0.4s Instant</span>
-                        </span>
                       </div>
-                    </div>
+                    </FlyingCardVisual>
                   </div>
 
                 </div>

@@ -204,6 +204,20 @@
 }
 
 /* Animation utilities */
+.flying-visual-container {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.flying-image-idle {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease;
+}
+
+.flying-image-idle:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 25px 50px -12px rgba(16, 185, 129, 0.25);
+}
+
 .animate-modal-spring {
   animation: modalSpring 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
