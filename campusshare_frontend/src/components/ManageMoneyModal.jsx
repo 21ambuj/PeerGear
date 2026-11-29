@@ -543,7 +543,7 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                       <span className="text-[10px] text-slate-400 font-mono">Min ₹1.00</span>
                     </div>
 
-                    <div className="grid grid-cols-5 gap-1.5 mb-2.5">
+                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 mb-2.5">
                       {[100, 200, 500, 1000, 2000].map((amt) => (
                         <button
                           key={amt}

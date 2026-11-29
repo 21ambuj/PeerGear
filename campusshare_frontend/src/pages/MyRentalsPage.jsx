@@ -474,13 +474,13 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
                   </div>
 
                   {/* Actions & Handover OTP / QR */}
-                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                  <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
                     {/* Handover OTP Notice & QR Pass Button if Reserved */}
                     {rental.status === 'BOOKED' && isRenter && (
                       <div className="flex flex-wrap items-center gap-2">
-                        <div className="flex items-center space-x-2 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs">
-                          <KeyRound className="w-4 h-4 text-indigo-600" />
-                          <span>Pickup Handover OTP: <strong className="font-mono text-sm text-indigo-700 tracking-wider font-black">{rental.handover_otp}</strong></span>
+                        <div className="flex items-center space-x-2 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 px-3 py-1.5 rounded-xl text-xs text-indigo-900 dark:text-indigo-200">
+                          <KeyRound className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                          <span>Pickup Handover OTP: <strong className="font-mono text-sm text-indigo-700 dark:text-indigo-300 tracking-wider font-black">{rental.handover_otp}</strong></span>
                         </div>
 
                         <button
@@ -526,9 +526,9 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
                     {/* Always visible: Condition Tracking Ledger */}
                     <button
                       onClick={() => setSelectedRentalForTracking(rental)}
-                      className="border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl btn-tactile flex items-center space-x-1.5 cursor-pointer"
+                      className="border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-bold text-xs px-3.5 py-2 rounded-xl btn-tactile flex items-center space-x-1.5 cursor-pointer"
                     >
-                      <Camera className="w-3.5 h-3.5 text-slate-500" />
+                      <Camera className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
                       <span>Condition Photos & Evidence</span>
                     </button>
                   </div>
@@ -571,14 +571,14 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
 
       {/* Review Modal */}
       {reviewModalRental && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
-            <h3 className="font-bold text-slate-900 mb-1">Rate Your Rental Experience</h3>
-            <p className="text-xs text-slate-500 mb-4">{reviewModalRental.item?.title}</p>
+        <div className="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-zinc-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100">
+            <h3 className="font-bold text-slate-900 dark:text-zinc-100 mb-1">Rate Your Rental Experience</h3>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mb-4">{reviewModalRental.item?.title}</p>
 
             <form onSubmit={handleReviewSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Rating (1 to 5 Stars)</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Rating (1 to 5 Stars)</label>
                 <div className="flex gap-2 justify-center py-2">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
@@ -587,19 +587,19 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
                       onClick={() => setReviewRating(star)}
                       className="p-1 cursor-pointer transition hover:scale-110"
                     >
-                      <Star className={`w-6 h-6 ${star <= reviewRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} />
+                      <Star className={`w-6 h-6 ${star <= reviewRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300 dark:text-zinc-600'}`} />
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Review Comments</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Review Comments</label>
                 <textarea
                   rows="2"
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 rounded-xl text-xs focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                   required
                 />
               </div>
@@ -608,13 +608,13 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
                 <button
                   type="button"
                   onClick={() => setReviewModalRental(null)}
-                  className="flex-1 py-2 border border-slate-300 text-slate-700 rounded-xl text-xs font-semibold"
+                  className="flex-1 py-2 border border-slate-300 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 rounded-xl text-xs font-semibold cursor-pointer transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold"
+                  className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold cursor-pointer transition shadow-md"
                 >
                   Submit Review
                 </button>

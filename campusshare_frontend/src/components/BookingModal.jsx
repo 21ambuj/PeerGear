@@ -197,7 +197,7 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
 
   return (
     <div 
-      className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in-up"
+      className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 z-50 animate-fade-in-up"
       onClick={onClose}
     >
       <div 
@@ -206,10 +206,10 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
       >
         
         {/* Header */}
-        <div className="bg-slate-900 text-white p-6 relative shrink-0">
+        <div className="bg-slate-900 text-white p-4 sm:p-6 relative shrink-0">
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 text-slate-400 hover:text-white transition cursor-pointer p-1 rounded-full hover:bg-slate-800"
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 text-slate-400 hover:text-white transition cursor-pointer p-1 rounded-full hover:bg-slate-800"
           >
             <X className="w-5 h-5" />
           </button>
@@ -300,7 +300,7 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
           </div>
         ) : (
           /* Booking Form */
-          <form onSubmit={handleBooking} className="p-6 overflow-y-auto no-scrollbar">
+          <form onSubmit={handleBooking} className="p-4 sm:p-6 overflow-y-auto no-scrollbar">
             {error && (
               <div className="mb-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-4 py-3 rounded-xl text-xs flex items-start space-x-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -309,7 +309,7 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
             )}
 
             {/* Date Selection */}
-            <div className="grid grid-cols-2 gap-3 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Pickup Date</label>
                 <div className="relative">

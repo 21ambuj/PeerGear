@@ -181,12 +181,12 @@ const AppContent = () => {
           {user ? (
             <DemandBoardPage onFulfillRequest={() => setActiveTab('list-item')} />
           ) : (
-            <div className="max-w-md mx-auto my-20 p-8 bg-white rounded-3xl border border-slate-200 shadow-xl text-center">
-              <div className="w-16 h-16 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center justify-center mx-auto mb-4 text-indigo-600 shadow-inner">
+            <div className="max-w-md mx-auto my-20 p-8 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-xl text-center">
+              <div className="w-16 h-16 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800/60 rounded-2xl flex items-center justify-center mx-auto mb-4 text-indigo-600 dark:text-indigo-400 shadow-inner">
                 <Bell className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Student Verification Required</h3>
-              <p className="text-xs text-slate-500 leading-relaxed mb-6">
+              <h3 className="text-xl font-bold text-slate-900 dark:text-zinc-100 mb-2">Student Verification Required</h3>
+              <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed mb-6">
                 The Campus Requests Board is reserved for verified students to post item requests and receive automatic availability alerts.
               </p>
               <button
@@ -223,9 +223,9 @@ const AppContent = () => {
               onNavigateToExplore={() => setActiveTab('explore')}
             />
           ) : (
-            <div className="max-w-md mx-auto my-20 p-8 bg-white rounded-3xl border border-slate-200 shadow-xl text-center">
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Sign In Required</h3>
-              <p className="text-xs text-slate-500 mb-6">
+            <div className="max-w-md mx-auto my-20 p-8 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-xl text-center">
+              <h3 className="text-xl font-bold text-slate-900 dark:text-zinc-100 mb-2">Sign In Required</h3>
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mb-6">
                 Please log in to view your personalized exchange, lending, and wallet history.
               </p>
               <button

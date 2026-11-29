@@ -1049,8 +1049,8 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
 
       {/* Item Detail Modal */}
       {selectedItem && (
-        <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in-up">
-          <div className="bg-white dark:bg-zinc-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200/90 dark:border-zinc-800 animate-scale-in text-slate-900 dark:text-zinc-100">
+        <div className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 z-50 animate-fade-in-up">
+          <div className="bg-white dark:bg-zinc-900 rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200/90 dark:border-zinc-800 animate-scale-in text-slate-900 dark:text-zinc-100">
             <div className="relative aspect-16/9 bg-slate-100 dark:bg-zinc-800">
               <img
                 src={selectedItem.images?.[0] || 'https://images.unsplash.com/photo-1584467735871-8e85353a8413?w=600&auto=format&fit=crop&q=80'}
@@ -1059,27 +1059,27 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
               />
               <button
                 onClick={() => setSelectedItem(null)}
-                className="absolute top-4 right-4 bg-slate-900/70 hover:bg-slate-900 text-white p-1.5 rounded-full backdrop-blur-xs transition cursor-pointer"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-slate-900/75 hover:bg-slate-900 text-white p-1.5 rounded-full backdrop-blur-xs transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
-              <div className="absolute bottom-4 left-4">
+              <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4">
                 <span className="bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
                   {selectedItem.category}
                 </span>
               </div>
             </div>
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex justify-between items-baseline mb-2">
-                <h2 className="text-xl font-bold text-slate-900 dark:text-zinc-100">{selectedItem.title}</h2>
-                <div className="text-right">
-                  <span className="text-2xl font-black text-slate-900 dark:text-zinc-100">₹{selectedItem.rental_rate_per_day}</span>
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 pr-2">{selectedItem.title}</h2>
+                <div className="text-right shrink-0">
+                  <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100">₹{selectedItem.rental_rate_per_day}</span>
                   <span className="text-xs text-slate-500 dark:text-zinc-400"> / day</span>
                 </div>
               </div>
 
-              <div className="flex items-center space-x-3 text-xs text-slate-600 dark:text-zinc-400 mb-4 pb-4 border-b border-slate-100 dark:border-zinc-800">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-zinc-400 mb-4 pb-4 border-b border-slate-100 dark:border-zinc-800">
                 <span>📍 {selectedItem.pickup_location}</span>
                 <span>•</span>
                 <span>⭐ {selectedItem.ratings?.average || 5.0} ({selectedItem.ratings?.total_reviews || 0} reviews)</span>
@@ -1094,7 +1094,7 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
               {selectedItem.specifications && Object.keys(selectedItem.specifications).length > 0 && (
                 <div className="mb-4">
                   <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-wider mb-2">Item Specifications</h4>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {Object.entries(selectedItem.specifications).map(([k, v]) => (
                       <div key={k} className="bg-slate-50 dark:bg-zinc-850 p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs">
                         <span className="text-slate-400 dark:text-zinc-400 capitalize block text-[10px]">{k.replace('_', ' ')}</span>
@@ -1106,12 +1106,12 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
               )}
 
               {/* Owner Info & Escrow Guarantee */}
-              <div className="bg-gradient-to-r from-indigo-50/80 via-purple-50/50 to-indigo-50/80 dark:from-zinc-800/90 dark:via-zinc-850 dark:to-zinc-800/90 border border-indigo-200/80 dark:border-zinc-700 rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center space-x-3">
+              <div className="bg-gradient-to-r from-indigo-50/80 via-purple-50/50 to-indigo-50/80 dark:from-zinc-800/90 dark:via-zinc-850 dark:to-zinc-800/90 border border-indigo-200/80 dark:border-zinc-700 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center space-x-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center text-sm shadow-xs shrink-0">
                     {selectedItem.owner?.name?.charAt(0) || 'O'}
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center space-x-1.5 flex-wrap">
                       <p className="text-[10px] font-black uppercase text-indigo-700 dark:text-indigo-400 tracking-wider">Item Owner</p>
                       {selectedItem.owner?.is_verified ? (
@@ -1128,9 +1128,9 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
-                      <p className="font-extrabold text-slate-900 dark:text-zinc-100 text-sm">{selectedItem.owner?.name || 'Campus Student'}</p>
+                      <p className="font-extrabold text-slate-900 dark:text-zinc-100 text-sm truncate">{selectedItem.owner?.name || 'Campus Student'}</p>
                       {selectedItem.owner?.college_id && (
-                        <span className="font-mono text-[10px] bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-1.5 py-0.2 rounded text-slate-600 dark:text-zinc-300 font-bold">
+                        <span className="font-mono text-[10px] bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-1.5 py-0.2 rounded text-slate-600 dark:text-zinc-300 font-bold shrink-0">
                           Reg: {selectedItem.owner.college_id}
                         </span>
                       )}
@@ -1141,7 +1141,7 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
                   </div>
                 </div>
 
-                <div className="text-right">
+                <div className="text-left sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-indigo-100 dark:border-zinc-700 shrink-0">
                   <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-black uppercase tracking-wider block">Refundable Escrow</span>
                   <span className="text-lg font-black text-emerald-800 dark:text-emerald-300">₹{selectedItem.security_deposit}</span>
                 </div>
@@ -1160,13 +1160,13 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
                     </span>
                   </div>
 
-                  <div className="flex gap-2.5">
+                  <div className="flex flex-col sm:flex-row gap-2.5">
                     <button
                       onClick={() => {
                         setEditingItem(selectedItem);
                         setSelectedItem(null);
                       }}
-                      className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 btn-tactile flex items-center justify-center space-x-1.5 cursor-pointer"
+                      className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-xs shadow-md shadow-purple-600/20 btn-tactile flex items-center justify-center space-x-1.5 cursor-pointer min-h-[44px]"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                       <span>Edit Listing & Rate</span>
@@ -1176,7 +1176,7 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
                         setDeletingItem(selectedItem);
                         setSelectedItem(null);
                       }}
-                      className="py-3 px-4 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 rounded-xl font-bold text-xs btn-tactile flex items-center justify-center space-x-1.5 cursor-pointer"
+                      className="py-3 px-4 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 rounded-xl font-bold text-xs btn-tactile flex items-center justify-center space-x-1.5 cursor-pointer min-h-[44px]"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Delete</span>
@@ -1200,7 +1200,7 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
                     setSelectedItem(null);
                   }}
                   disabled={selectedItem.availability_status !== 'AVAILABLE'}
-                  className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl font-black text-xs shadow-lg shadow-emerald-600/25 btn-tactile cursor-pointer disabled:opacity-50 tracking-wide"
+                  className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/25 btn-tactile cursor-pointer disabled:opacity-50 tracking-wide min-h-[44px] flex items-center justify-center"
                 >
                   Rent This Resource
                 </button>

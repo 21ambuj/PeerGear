@@ -348,11 +348,11 @@ const DemandBoardPage = ({ onFulfillRequest }) => {
       {/* Modal to Post Request */}
       {showModal && (
         <div 
-          className="fixed inset-0 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in-up"
+          className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 z-50 animate-fade-in-up"
           onClick={() => setShowModal(false)}
         >
           <div 
-            className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 dark:border-zinc-800 animate-scale-in"
+            className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-4 sm:p-6 sm:p-7 shadow-2xl border border-slate-200/90 dark:border-zinc-800 animate-scale-in max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-start mb-3">

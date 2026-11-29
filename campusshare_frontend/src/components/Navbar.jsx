@@ -302,10 +302,10 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
 
               {user ? (
                 <>
-                  {/* Notification Bell (Shown on 2XL screens to maintain clean spacing) */}
+                  {/* Notification Bell */}
                   <button
                     onClick={onOpenNotifications}
-                    className="hidden 2xl:flex relative p-2 min-w-[34px] min-h-[34px] items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-full transition-all duration-200 cursor-pointer border border-zinc-200/80 dark:border-white/[0.08] group shrink-0"
+                    className="relative p-1.5 sm:p-2 min-w-[34px] min-h-[34px] flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-full transition-all duration-200 cursor-pointer border border-zinc-200/80 dark:border-white/[0.08] group shrink-0"
                     title="Campus Activity Alerts"
                   >
                     <Bell className="w-4 h-4 group-hover:rotate-12 transition-transform duration-300 shrink-0" />
@@ -742,6 +742,55 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
               <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="font-medium text-zinc-700 dark:text-zinc-300 truncate">Search Casio, drafters, cycles, DSLR...</span>
             </div>
+
+            {/* Mobile Notifications Quick Action (Authenticated) */}
+            {user && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenNotifications();
+                }}
+                className="w-full flex items-center justify-between p-2.5 rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition cursor-pointer"
+              >
+                <div className="flex items-center space-x-2">
+                  <Bell className="w-4 h-4 text-emerald-500" />
+                  <span>Campus Activity Alerts</span>
+                </div>
+                {unreadNotifications > 0 ? (
+                  <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black animate-pulse">
+                    {unreadNotifications} new
+                  </span>
+                ) : (
+                  <span className="text-[10px] text-zinc-400 font-medium">All caught up</span>
+                )}
+              </button>
+            )}
+
+            {/* Mobile B-Money Escrow Card (Students) */}
+            {user && user.role !== 'ADMIN' && (
+              <div
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setMoneyModalInitialView('CHOICE');
+                  setShowManageMoneyModal(true);
+                }}
+                className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-zinc-950 via-zinc-900 to-slate-950 border border-zinc-800 text-white cursor-pointer shadow-md active:scale-98 transition-transform"
+              >
+                <div className="flex items-center space-x-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-black">
+                    ₹
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-zinc-400 block font-semibold">Available B-Money</span>
+                    <span className="text-sm font-black font-mono text-emerald-400">₹{Number(user.wallet_balance || 0).toFixed(0)}</span>
+                  </div>
+                </div>
+                <span className="text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+                  Recharge / Withdraw →
+                </span>
+              </div>
+            )}
 
             {/* Mobile Theme Switcher Row */}
             <div className="flex items-center justify-between p-2.5 rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800">

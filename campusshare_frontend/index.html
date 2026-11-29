@@ -1,18 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RentAxe" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="theme-color" content="#08090e" />
     <meta name="format-detection" content="telephone=no" />
     <title>RentAxe | Peer-to-Peer Campus Resource Exchange & Smart Escrow</title>
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('rentaxe-theme') || localStorage.getItem('peergear-theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.documentElement.style.colorScheme = 'light';
+          } else {
+            // Default to dark mode
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.documentElement.style.colorScheme = 'dark';
+            if (!saved) {
+              localStorage.setItem('rentaxe-theme', 'dark');
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body>
+  <body class="bg-[#fbfbfc] text-zinc-900 dark:bg-[#08090e] dark:text-zinc-100">
     <div id="root"></div>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script type="module" src="/src/main.jsx"></script>

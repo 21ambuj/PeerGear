@@ -619,11 +619,11 @@ const AdminDashboardPage = () => {
       {/* ========================================================================= */}
       {inspectStudent && (
         <div 
-          className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150"
+          className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 z-50 animate-in fade-in duration-150"
           onClick={() => setInspectStudent(null)}
         >
           <div 
-            className="bg-white dark:bg-zinc-900 rounded-3xl max-w-4xl w-full max-h-[90vh] shadow-2xl border border-slate-200 dark:border-zinc-800 flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 text-slate-900 dark:text-zinc-100"
+            className="bg-white dark:bg-zinc-900 rounded-3xl max-w-4xl w-full max-h-[92vh] shadow-2xl border border-slate-200 dark:border-zinc-800 flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 text-slate-900 dark:text-zinc-100"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -1028,11 +1028,11 @@ const AdminDashboardPage = () => {
       {/* ========================================================================= */}
       {blockModalStudent && (
         <div 
-          className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150"
+          className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 z-50 animate-in fade-in duration-150"
           onClick={() => setBlockModalStudent(null)}
         >
           <div 
-            className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden animate-in zoom-in-95 duration-200 text-slate-900 dark:text-zinc-100"
+            className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden animate-in zoom-in-95 duration-200 text-slate-900 dark:text-zinc-100 max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}

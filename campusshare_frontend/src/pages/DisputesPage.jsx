@@ -111,10 +111,10 @@ const DisputesPage = () => {
           size="huge"
         />
       ) : disputes.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-3xl border border-slate-200 p-8">
+        <div className="text-center py-16 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-8 shadow-xs">
           <ShieldCheck className="w-12 h-12 mx-auto mb-3 text-emerald-500" />
-          <h3 className="text-base font-bold text-slate-800 mb-1">Zero Open Disputes</h3>
-          <p className="text-xs text-slate-500">All campus rentals have returned peacefully with 100% deposit refunds!</p>
+          <h3 className="text-base font-bold text-slate-800 dark:text-zinc-100 mb-1">Zero Open Disputes</h3>
+          <p className="text-xs text-slate-500 dark:text-zinc-400">All campus rentals have returned peacefully with 100% deposit refunds!</p>
         </div>
       ) : (
         <div className="space-y-6">
@@ -229,8 +229,8 @@ const DisputesPage = () => {
 
       {/* Settle Dispute Modal */}
       {selectedDispute && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100">
+        <div className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 z-50 animate-fade-in-up">
+          <div className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100 max-h-[92vh] overflow-y-auto animate-scale-in">
             <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-lg mb-1">Settle Dispute & Deposit Escrow</h3>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mb-4">{selectedDispute.item_title}</p>
 
