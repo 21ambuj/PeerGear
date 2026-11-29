@@ -49,6 +49,10 @@ urlpatterns = [
     path('api/analytics/', include('analytics.urls')),
     path('analytics/', include('analytics.urls')),
     
+    # Customer Support & Technical Help Desk Endpoints
+    path('api/support/', include('accounts.support_urls')),
+    path('support/', include('accounts.support_urls')),
+    
     # Razorpay Standard Checkout Endpoints
     path('api/create-order', razorpay_views.create_order_view, name='api-create-order-no-slash'),
     path('api/create-order/', razorpay_views.create_order_view, name='api-create-order'),

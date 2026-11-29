@@ -19,6 +19,7 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import SnakeCursor from './components/SnakeCursor';
 import DogLoader from './components/DogLoader';
 import BlockedUserScreen from './components/BlockedUserScreen';
+import SupportChatWidget from './components/SupportChatWidget';
 import { Bell, ShieldCheck } from 'lucide-react';
 
 const AppContent = () => {
@@ -266,6 +267,9 @@ const AppContent = () => {
         setActiveTab={setActiveTab}
         onOpenAuth={openAuth}
       />
+
+      {/* 24/7 RentAxe Help Desk & Campus Support Widget */}
+      <SupportChatWidget />
 
     </div>
   );

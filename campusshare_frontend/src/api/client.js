@@ -108,4 +108,13 @@ export const analyticsApi = {
   markNotificationsRead: () => api.post('/analytics/notifications/mark-read/'),
 };
 
+export const supportApi = {
+  createTicket: (data) => api.post('/support/tickets/', data),
+  getMyTickets: () => api.get('/support/tickets/'),
+  getTicket: (ticketId) => api.get(`/support/tickets/${ticketId}/`),
+  sendMessage: (ticketId, data) => api.post(`/support/tickets/${ticketId}/message/`, data),
+  adminGetTickets: (params) => api.get('/support/admin/tickets/', { params }),
+  adminUpdateStatus: (ticketId, data) => api.post(`/support/admin/tickets/${ticketId}/status/`, data),
+};
+
 export default api;

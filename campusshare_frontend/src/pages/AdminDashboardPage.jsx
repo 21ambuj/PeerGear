@@ -35,8 +35,10 @@ import {
   ShieldAlert,
   Loader2,
   Edit3,
-  Save
+  Save,
+  Headphones
 } from 'lucide-react';
+import AdminSupportDeskPanel from '../components/AdminSupportDeskPanel';
 
 const getDocumentUrl = (filePath) => {
   if (!filePath) return '';
@@ -58,6 +60,7 @@ const AdminDashboardPage = () => {
     blocked_accounts: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [adminActiveTab, setAdminActiveTab] = useState('STUDENT_MODERATION'); // 'STUDENT_MODERATION' | 'SUPPORT_DESK'
 
   // Filters
   const [search, setSearch] = useState('');
@@ -258,7 +261,48 @@ const AdminDashboardPage = () => {
         </div>
       </div>
 
-      {/* KPI Stat Metric Cards */}
+      {/* Admin Module Navigation Tabs */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-zinc-800 pb-3">
+        <button
+          type="button"
+          onClick={() => setAdminActiveTab('STUDENT_MODERATION')}
+          className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition cursor-pointer ${
+            adminActiveTab === 'STUDENT_MODERATION'
+              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+              : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
+          }`}
+        >
+          <ShieldCheck className="w-4 h-4" />
+          <span>Student ID Moderation & Directory</span>
+          {metrics.pending_verifications > 0 && (
+            <span className="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 text-[10px] font-black">
+              {metrics.pending_verifications}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setAdminActiveTab('SUPPORT_DESK')}
+          className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition cursor-pointer ${
+            adminActiveTab === 'SUPPORT_DESK'
+              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+              : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
+          }`}
+        >
+          <Headphones className="w-4 h-4" />
+          <span>Campus Support &amp; Technical Help Desk</span>
+          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 dark:text-emerald-400 text-[10px] font-mono font-bold">
+            Live 24/7
+          </span>
+        </button>
+      </div>
+
+      {adminActiveTab === 'SUPPORT_DESK' ? (
+        <AdminSupportDeskPanel />
+      ) : (
+        <>
+          {/* KPI Stat Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Total Students */}
@@ -613,6 +657,8 @@ const AdminDashboardPage = () => {
           </table>
         </div>
       </div>
+      </>
+      )}
 
       {/* ========================================================================= */}
       {/* MODAL 1: STUDENT ID CARD INSPECTION & VERIFICATION MODAL                  */}

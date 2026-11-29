@@ -84,6 +84,9 @@ def get_campuses_collection() -> Collection:
 def get_email_otps_collection() -> Collection:
     return get_db()['email_otps']
 
+def get_support_tickets_collection() -> Collection:
+    return get_db()['support_tickets']
+
 # BSON Serialization Helper - Unit II (BSON Data Types)
 def serialize_doc(doc):
     """

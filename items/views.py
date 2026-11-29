@@ -255,7 +255,7 @@ def items_list_create_view(request):
         _trigger_demand_notifications(new_item, user)
 
         return JsonResponse({
-            "message": "Resource listed successfully on CampusShare!",
+            "message": "Resource listed successfully on RentAxe!",
             "item": serialize_doc(new_item)
         }, status=201)
 
@@ -443,7 +443,7 @@ def item_detail_view(request, item_id):
             }, status=400)
 
         items_col.delete_one({"_id": obj_id})
-        return JsonResponse({"message": "Listing deleted successfully from CampusShare.", "deleted_id": str(obj_id)}, status=200)
+        return JsonResponse({"message": "Listing deleted successfully from RentAxe.", "deleted_id": str(obj_id)}, status=200)
 
     return JsonResponse({"error": "Method not allowed."}, status=405)
 

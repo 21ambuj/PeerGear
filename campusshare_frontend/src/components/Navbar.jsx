@@ -32,7 +32,8 @@ import {
   Layers,
   Zap,
   CreditCard,
-  Building2
+  Building2,
+  Headphones
 } from 'lucide-react';
 import CampusPaymentModal from './CampusPaymentModal';
 import ManageMoneyModal from './ManageMoneyModal';
@@ -667,7 +668,21 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
 
                         <div className="border-t border-slate-100 dark:border-zinc-800 mx-2 my-1"></div>
 
-                        <div className="p-1.5">
+                        <div className="p-1.5 space-y-1">
+                          <button
+                            onClick={() => {
+                              setShowProfileMenu(false);
+                              window.dispatchEvent(new CustomEvent('rentaxe-open-support'));
+                            }}
+                            className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 rounded-xl flex items-center justify-between transition cursor-pointer"
+                          >
+                            <div className="flex items-center space-x-2">
+                              <Headphones className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
+                              <span>24/7 Support & Queries</span>
+                            </div>
+                            <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-bold">Help</span>
+                          </button>
+
                           <button
                             onClick={() => {
                               setShowProfileMenu(false);
@@ -856,6 +871,21 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
                 <span>+ List New Gear for Rent</span>
               </button>
             )}
+
+            {/* Customer Support Quick Link */}
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                window.dispatchEvent(new CustomEvent('rentaxe-open-support'));
+              }}
+              className="w-full p-2.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/60 dark:hover:bg-indigo-900/40 transition cursor-pointer flex items-center justify-between"
+            >
+              <div className="flex items-center space-x-2">
+                <Headphones className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <span>24/7 Help & Support Desk</span>
+              </div>
+              <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-300 font-bold">Chat</span>
+            </button>
 
             {/* Admin Console Quick Link */}
             <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
