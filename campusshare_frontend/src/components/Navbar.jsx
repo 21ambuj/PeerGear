@@ -222,17 +222,6 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
                   </span>
                 </div>
               </div>
-
-              {/* Active Campus Indicator (Visible on 2XL wide screens only to prevent any crowding) */}
-              {user?.campus_name && (
-                <div 
-                  className="hidden 2xl:flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold max-w-[170px] truncate select-none shadow-2xs shrink-0"
-                  title={`Active Campus Node: ${user.campus_name}`}
-                >
-                  <Building2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="truncate">{user.campus_name}</span>
-                </div>
-              )}
             </div>
 
             {/* ============================================================== */}
@@ -423,9 +412,17 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
                             )}
                           </div>
 
-                          <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between text-[10px]">
-                            <span className="text-zinc-400 truncate max-w-[150px]">{user.email}</span>
-                            <span className="text-emerald-400 font-mono font-bold">₹{Number(user.wallet_balance || 0).toFixed(0)} B-Money</span>
+                          <div className="pt-2 border-t border-zinc-800/80 space-y-1.5">
+                            <div className="flex items-center justify-between text-[10px]">
+                              <span className="text-zinc-400 truncate max-w-[150px]">{user.email}</span>
+                              <span className="text-emerald-400 font-mono font-bold">₹{Number(user.wallet_balance || 0).toFixed(0)} B-Money</span>
+                            </div>
+                            {user.campus_name && (
+                              <div className="flex items-center space-x-1.5 text-[10px] text-zinc-300 font-medium">
+                                <Building2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                                <span className="truncate">{user.campus_name}</span>
+                              </div>
+                            )}
                           </div>
                         </div>
 
