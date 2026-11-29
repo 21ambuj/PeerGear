@@ -627,7 +627,7 @@ const CampusPaymentModal = ({
               >
                 <CreditCard className="w-4 h-4" />
                 <span>
-                  Pay with Razorpay (Cards, UPI, NetBanking) • ₹{payableAmount.toFixed(2)}
+                  Pay with Razorpay (UPI, QR Code, Card) • ₹{payableAmount.toFixed(2)}
                 </span>
               </button>
 
