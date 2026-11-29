@@ -53,6 +53,13 @@ export const authApi = {
   getCampuses: (params) => api.get('/accounts/campuses/', { params }),
   addCampus: (data) => api.post('/accounts/campuses/', data),
   updateCampus: (data) => api.post('/accounts/update-campus/', data),
+  createOrder: (data) => api.post('/create-order', data),
+  verifyPayment: (data) => api.post('/verify-payment', data),
+};
+
+export const razorpayApi = {
+  createOrder: (data) => api.post('/create-order', data),
+  verifyPayment: (data) => api.post('/verify-payment', data),
 };
 
 export const adminApi = {

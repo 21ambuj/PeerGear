@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { razorpayApi } from '../api/client';
 import { 
   X, 
   Wallet, 
@@ -94,7 +95,109 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
     { id: 'CRED', name: 'CRED UPI', handle: 'axisbank', color: 'from-slate-800 to-black', icon: 'CRED' },
   ];
 
-  // EXECUTE TOP-UP
+  // EXECUTE RAZORPAY STANDARD WEB CHECKOUT
+  const handleRazorpayCheckout = async () => {
+    const amt = Number(topupAmount);
+    if (!amt || amt < 1) {
+      showToast('Minimum top-up amount is ₹1.00.', 'error', 'Invalid Amount');
+      return;
+    }
+
+    setTopupProcessing(true);
+    setTopupStep(1);
+
+    try {
+      // 1. Create order on backend in paise (e.g. ₹500 = 50000 paise)
+      const amountPaise = Math.round(amt * 100);
+      const res = await razorpayApi.createOrder({
+        amount: amountPaise,
+        currency: 'INR',
+        receipt: `rcpt_topup_${Date.now()}`
+      });
+
+      const { order_id, key_id, amount, currency } = res.data;
+
+      // 2. Check Razorpay SDK is present
+      if (typeof window.Razorpay === 'undefined') {
+        throw new Error('Razorpay Checkout SDK is loading. Please reload the page if it persists.');
+      }
+
+      setTopupStep(2);
+
+      // 3. Configure Razorpay modal options
+      const options = {
+        key: key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_U64iRlnNKdwaZG',
+        amount: amount,
+        currency: currency || 'INR',
+        name: 'RentAxe Campus',
+        description: `B-Money Escrow Wallet Recharge (₹${amt})`,
+        image: 'https://images.unsplash.com/photo-1594980596870-8aa52a78d8cd?w=200&auto=format&fit=crop&q=80',
+        order_id: order_id,
+        handler: async function (response) {
+          // 4. Verify signature on backend
+          setTopupStep(3);
+          try {
+            const verifyRes = await razorpayApi.verifyPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              amount: amount
+            });
+
+            if (verifyRes.data.success) {
+              await refreshUser();
+              setTopupReceipt({
+                transaction_ref: response.razorpay_order_id,
+                utr_number: response.razorpay_payment_id,
+                amount: amt,
+                gateway_app: 'Razorpay Standard Checkout (UPI, Cards, NetBanking)',
+                timestamp: new Date().toISOString()
+              });
+              showToast(`₹${amt.toFixed(2)} credited to your campus wallet!`, 'success', 'Payment Verified');
+              if (onSuccess) onSuccess();
+            } else {
+              showToast(verifyRes.data.error || 'Signature verification failed.', 'error', 'Payment Unverified');
+            }
+          } catch (verifyErr) {
+            showToast(verifyErr.response?.data?.error || 'Verification error. Contact support with Payment ID: ' + response.razorpay_payment_id, 'error', 'Verification Failed');
+          } finally {
+            setTopupProcessing(false);
+          }
+        },
+        prefill: {
+          name: user?.name || 'Campus Student',
+          email: user?.email || '',
+          contact: user?.phone || ''
+        },
+        theme: {
+          color: '#4f46e5'
+        },
+        modal: {
+          ondismiss: function () {
+            setTopupProcessing(false);
+            setTopupStep(0);
+            showToast('Payment window closed. Wallet was not charged.', 'info', 'Payment Cancelled');
+          }
+        }
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', function (failRes) {
+        setTopupProcessing(false);
+        setTopupStep(0);
+        showToast(failRes.error?.description || 'Payment failed. Please try a different method.', 'error', 'Payment Failed');
+      });
+      rzp.open();
+
+    } catch (err) {
+      console.error('Razorpay checkout initialization error:', err);
+      showToast(err.response?.data?.error || err.message || 'Payment initialization failed.', 'error', 'Checkout Error');
+      setTopupProcessing(false);
+      setTopupStep(0);
+    }
+  };
+
+  // EXECUTE TOP-UP (SANDBOX SIMULATION)
   const handleSimulateTopup = async () => {
     const amt = Number(topupAmount);
     if (!amt || amt <= 0) return;
@@ -523,11 +626,21 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
 
                   <button
                     type="button"
+                    onClick={handleRazorpayCheckout}
+                    disabled={!topupAmount || Number(topupAmount) <= 0}
+                    className="w-full py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-indigo-600/25 transition cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2 btn-tactile"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>Pay with Razorpay (Cards, UPI, NetBanking) • ₹{Number(topupAmount || 0).toFixed(2)}</span>
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={handleSimulateTopup}
                     disabled={!topupAmount || Number(topupAmount) <= 0}
-                    className="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-emerald-500/20 transition cursor-pointer disabled:opacity-50"
+                    className="w-full py-2 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-slate-700 dark:text-zinc-300 rounded-xl font-bold text-xs transition cursor-pointer"
                   >
-                    Approve Top-Up (₹{Number(topupAmount || 0).toFixed(2)})
+                    Instant Test Sandbox Recharge (No Gateway)
                   </button>
                 </div>
               )}

@@ -8,6 +8,7 @@ from django.urls import path, include
 from django.http import JsonResponse
 from django.conf import settings
 from django.conf.urls.static import static
+from accounts import razorpay_views
 
 def api_root_status(request):
     return JsonResponse({
@@ -47,6 +48,16 @@ urlpatterns = [
     
     path('api/analytics/', include('analytics.urls')),
     path('analytics/', include('analytics.urls')),
+    
+    # Razorpay Standard Checkout Endpoints
+    path('api/create-order', razorpay_views.create_order_view, name='api-create-order-no-slash'),
+    path('api/create-order/', razorpay_views.create_order_view, name='api-create-order'),
+    path('create-order', razorpay_views.create_order_view, name='create-order-no-slash'),
+    path('create-order/', razorpay_views.create_order_view, name='create-order'),
+    path('api/verify-payment', razorpay_views.verify_payment_view, name='api-verify-payment-no-slash'),
+    path('api/verify-payment/', razorpay_views.verify_payment_view, name='api-verify-payment'),
+    path('verify-payment', razorpay_views.verify_payment_view, name='verify-payment-no-slash'),
+    path('verify-payment/', razorpay_views.verify_payment_view, name='verify-payment'),
 ]
 
 from django.urls import re_path

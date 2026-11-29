@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { razorpayApi } from '../api/client';
 import { 
   X, 
   ShieldCheck, 
@@ -93,6 +94,106 @@ const CampusPaymentModal = ({
     { id: 'CANARA_CAMPUS', name: 'Canara Bank (Student Desk)' },
     { id: 'ICICI_CAMPUS', name: 'ICICI Bank (Campus Digital)' },
   ];
+
+  const handleRazorpayCheckout = async () => {
+    if (payableAmount <= 0) return;
+
+    setProcessing(true);
+    setProcessStep(1);
+
+    try {
+      const amountPaise = Math.round(payableAmount * 100);
+      const res = await razorpayApi.createOrder({
+        amount: amountPaise,
+        currency: 'INR',
+        receipt: `rcpt_rent_${Date.now()}`
+      });
+
+      const { order_id, key_id, amount, currency } = res.data;
+
+      if (typeof window.Razorpay === 'undefined') {
+        throw new Error('Razorpay Checkout SDK is loading. Please reload the page.');
+      }
+
+      setProcessStep(2);
+
+      const options = {
+        key: key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_U64iRlnNKdwaZG',
+        amount: amount,
+        currency: currency || 'INR',
+        name: 'RentAxe Campus',
+        description: `${item?.title || 'Gear Rental & Escrow'} (₹${payableAmount})`,
+        image: 'https://images.unsplash.com/photo-1594980596870-8aa52a78d8cd?w=200&auto=format&fit=crop&q=80',
+        order_id: order_id,
+        handler: async function (response) {
+          setProcessStep(3);
+          try {
+            const verifyRes = await razorpayApi.verifyPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              amount: amount
+            });
+
+            if (verifyRes.data.success) {
+              const receipt = {
+                transaction_ref: response.razorpay_order_id,
+                utr_number: response.razorpay_payment_id,
+                escrow_lock_id: `ESC_${response.razorpay_payment_id.slice(-6).toUpperCase()}`,
+                amount: payableAmount,
+                payment_method: 'RAZORPAY_GATEWAY',
+                gateway_app: 'Razorpay Standard Checkout (UPI, Cards, NetBanking)',
+                vpa_id: 'razorpay.gateway@campus',
+                timestamp: new Date().toISOString(),
+                deposit_status: 'HELD_IN_ESCROW',
+                item_title: item?.title || (mode === 'TOPUP' ? 'Campus Escrow Wallet Top-Up' : 'Equipment Rental')
+              };
+
+              setTxnReceipt(receipt);
+              setProcessing(false);
+              setPaymentComplete(true);
+
+              if (onPaymentSuccess) {
+                onPaymentSuccess(receipt);
+              }
+            } else {
+              setProcessing(false);
+              alert(verifyRes.data.error || 'Signature verification failed.');
+            }
+          } catch (verifyErr) {
+            setProcessing(false);
+            alert(verifyErr.response?.data?.error || 'Verification failed. Please contact support.');
+          }
+        },
+        prefill: {
+          name: 'Campus Student'
+        },
+        theme: {
+          color: '#4f46e5'
+        },
+        modal: {
+          ondismiss: function () {
+            setProcessing(false);
+            setProcessStep(0);
+          }
+        }
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', function (failRes) {
+        setProcessing(false);
+        setProcessStep(0);
+        alert(failRes.error?.description || 'Payment failed. Please try again.');
+      });
+      rzp.open();
+
+    } catch (err) {
+      console.error('Razorpay rental checkout error:', err);
+      alert(err.response?.data?.error || err.message || 'Payment initialization failed.');
+      setProcessing(false);
+      setProcessStep(0);
+    }
+  };
 
   const handleSimulatePayment = () => {
     if (payableAmount <= 0) return;
@@ -517,16 +618,28 @@ const CampusPaymentModal = ({
                 </span>
               </div>
 
-              {/* Primary Action Button */}
+              {/* Primary Action Buttons */}
+              <button
+                type="button"
+                onClick={handleRazorpayCheckout}
+                disabled={payableAmount <= 0}
+                className="w-full py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-indigo-600/25 transition-all cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed btn-tactile"
+              >
+                <CreditCard className="w-4 h-4" />
+                <span>
+                  Pay with Razorpay (Cards, UPI, NetBanking) • ₹{payableAmount.toFixed(2)}
+                </span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleSimulatePayment}
                 disabled={payableAmount <= 0}
-                className="w-full py-3.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-md shadow-emerald-500/20 transition-all cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-2 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-slate-700 dark:text-zinc-300 rounded-xl font-bold text-xs transition cursor-pointer flex items-center justify-center space-x-1.5"
               >
-                <Sparkles className="w-4 h-4 text-amber-300" />
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>
-                  Approve Sandbox Payment (₹{payableAmount.toFixed(2)})
+                  Instant Sandbox Payment Bypass (₹{payableAmount.toFixed(2)})
                 </span>
               </button>
 

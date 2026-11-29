@@ -5,6 +5,7 @@ Aligned with INT253 Unit II: Creating Views and Mapping to URLs.
 
 from django.urls import path
 from accounts import views
+from accounts import razorpay_views
 
 urlpatterns = [
     path('register/', views.register_view, name='account-register'),
@@ -23,6 +24,12 @@ urlpatterns = [
     path('students/', views.students_list_view, name='students-list'),
     path('campuses/', views.campuses_list_view, name='campuses-list'),
     path('update-campus/', views.update_campus_view, name='update-campus'),
+    
+    # Razorpay Payment Gateway Routes
+    path('razorpay/create-order/', razorpay_views.create_order_view, name='razorpay-create-order'),
+    path('razorpay/verify-payment/', razorpay_views.verify_payment_view, name='razorpay-verify-payment'),
+    path('create-order/', razorpay_views.create_order_view, name='account-create-order'),
+    path('verify-payment/', razorpay_views.verify_payment_view, name='account-verify-payment'),
     
     # Campus Administration & Moderation Endpoints
     path('admin/login/', views.admin_login_view, name='admin-login'),
