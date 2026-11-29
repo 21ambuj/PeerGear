@@ -36,7 +36,8 @@ import {
   Loader2,
   Edit3,
   Save,
-  Headphones
+  Headphones,
+  CreditCard
 } from 'lucide-react';
 import AdminSupportDeskPanel from '../components/AdminSupportDeskPanel';
 import AdminFinancialLedgerPanel from '../components/AdminFinancialLedgerPanel';

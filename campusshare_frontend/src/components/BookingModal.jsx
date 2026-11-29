@@ -18,7 +18,8 @@ import {
   Sparkles,
   PlusCircle,
   Upload,
-  Clock
+  Clock,
+  CreditCard
 } from 'lucide-react';
 import CampusPaymentModal from './CampusPaymentModal';
 

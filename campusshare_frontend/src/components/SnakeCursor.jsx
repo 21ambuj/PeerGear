@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, Fragment } from 'react';
 
 const SnakeCursor = () => {
   const [isVisible, setIsVisible] = useState(false);
@@ -166,7 +166,7 @@ const SnakeCursor = () => {
       {/* Ripple Click Explosion Shockwaves */}
       <div className="fixed inset-0 pointer-events-none z-[9999] overflow-hidden">
         {clicks.map((click) => (
-          <React.Fragment key={click.id}>
+          <Fragment key={click.id}>
             {/* Primary expanding emerald shockwave */}
             <span
               className="absolute rounded-full border-2 border-emerald-400 pointer-events-none animate-ping"
@@ -206,7 +206,7 @@ const SnakeCursor = () => {
                 }}
               />
             ))}
-          </React.Fragment>
+          </Fragment>
         ))}
       </div>
     </>

@@ -20,6 +20,7 @@ import SnakeCursor from './components/SnakeCursor';
 import DogLoader from './components/DogLoader';
 import BlockedUserScreen from './components/BlockedUserScreen';
 import SupportChatWidget from './components/SupportChatWidget';
+import ErrorBoundary from './components/ErrorBoundary';
 import { Bell, ShieldCheck } from 'lucide-react';
 
 const AppContent = () => {
@@ -208,14 +209,16 @@ const AppContent = () => {
           {activeTab === 'analytics' && <AnalyticsPage />}
         </div>
         {(activeTab === 'admin' || activeTab === 'admin-login') && (
-          user?.role === 'ADMIN' ? (
-            <AdminDashboardPage />
-          ) : (
-            <AdminLoginPage 
-              onLoginSuccess={() => setActiveTab('admin')}
-              onBackToStudent={() => setActiveTab('explore')}
-            />
-          )
+          <ErrorBoundary onBack={() => setActiveTab('explore')}>
+            {user?.role === 'ADMIN' ? (
+              <AdminDashboardPage />
+            ) : (
+              <AdminLoginPage 
+                onLoginSuccess={() => setActiveTab('admin')}
+                onBackToStudent={() => setActiveTab('explore')}
+              />
+            )}
+          </ErrorBoundary>
         )}
         {activeTab === 'history' && (
           user ? (
