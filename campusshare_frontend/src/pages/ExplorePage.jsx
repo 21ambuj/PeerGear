@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { itemsApi, analyticsApi } from '../api/client';
+import { itemsApi, analyticsApi, authApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { dataCache } from '../utils/dataCache';
 import ItemCard from '../components/ItemCard';
@@ -147,11 +147,39 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [campusFilter, setCampusFilter] = useState("my-campus"); // 'my-campus' | 'all'
+  const [availableCampuses, setAvailableCampuses] = useState([]);
+  const [selectedCampusNode, setSelectedCampusNode] = useState(
+    user?.role === 'ADMIN' ? 'ALL' : (user?.campus_name || 'ALL')
+  );
   const [loading, setLoading] = useState(true);
   const [selectedItem, setSelectedItem] = useState(null);
   const [bookingItem, setBookingItem] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
   const [deletingItem, setDeletingItem] = useState(null);
+
+  // Sync selected campus node with user state
+  useEffect(() => {
+    if (user?.role === 'ADMIN') {
+      setSelectedCampusNode('ALL');
+    } else if (user?.campus_name) {
+      setSelectedCampusNode(user.campus_name);
+    }
+  }, [user]);
+
+  // Fetch registered campuses for filtering
+  useEffect(() => {
+    const fetchCampuses = async () => {
+      try {
+        const res = await authApi.getCampuses();
+        if (res.data?.campuses) {
+          setAvailableCampuses(res.data.campuses);
+        }
+      } catch (e) {
+        console.error("Error fetching campuses:", e);
+      }
+    };
+    fetchCampuses();
+  }, []);
 
   // Hero Interactive Equipment Showcase State
   const [activeHeroIdx, setActiveHeroIdx] = useState(0);
@@ -174,7 +202,7 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
       setLoading(false);
     }
     fetchDynamicCategories();
-  }, [selectedCategory, sortBy, user, campusFilter]);
+  }, [selectedCategory, sortBy, user, campusFilter, selectedCampusNode]);
 
   // Listen for real-time item creation/updates to refresh cache
   useEffect(() => {
@@ -230,7 +258,7 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
     }
 
     const studentCampus = user.campus_name || '';
-    const cacheKey = `items_${selectedCategory}_${sortBy}_${searchQuery.trim()}_${campusFilter}_${studentCampus}`;
+    const cacheKey = `items_${selectedCategory}_${sortBy}_${searchQuery.trim()}_${campusFilter}_${studentCampus}_${selectedCampusNode}`;
     const cached = dataCache.get(cacheKey);
 
     if (cached && !forceRefresh) {
@@ -249,10 +277,18 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
       if (searchQuery.trim()) {
         params.q = searchQuery.trim();
       }
-      if (campusFilter === 'my-campus' && studentCampus) {
-        params.campus = studentCampus;
-      } else if (campusFilter === 'all') {
-        params.campus = 'all';
+      if (user?.role === 'ADMIN') {
+        if (selectedCampusNode && selectedCampusNode !== 'ALL') {
+          params.campus = selectedCampusNode;
+        } else {
+          params.campus = 'all';
+        }
+      } else {
+        if (campusFilter === 'my-campus' && studentCampus) {
+          params.campus = studentCampus;
+        } else if (campusFilter === 'all') {
+          params.campus = 'all';
+        }
       }
 
       const res = await itemsApi.list(params);
@@ -544,22 +580,45 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
                 {selectedCategory === "All" ? "Available Campus Inventory" : `${selectedCategory}`}
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium mt-0.5">
-                Showing {items.length} verified item{items.length === 1 ? '' : 's'} available at {user.campus_name || 'your university campus'}
+                {user?.role === 'ADMIN'
+                  ? `Campus Administrator View • Showing ${items.length} gear listing${items.length === 1 ? '' : 's'} across ${selectedCampusNode === 'ALL' ? 'all university nodes' : selectedCampusNode}`
+                  : `Showing ${items.length} verified item${items.length === 1 ? '' : 's'} available at ${user.campus_name || 'your university campus'}`
+                }
               </p>
             </div>
 
-            <div className="flex items-center space-x-2.5">
-              <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-200 rounded-full px-4 py-2 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30 cursor-pointer shadow-xs btn-tactile"
-              >
-                <option value="newest">Sort: Newest First</option>
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
-                <option value="rating_desc">Highest Peer Rating</option>
-              </select>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {user?.role === 'ADMIN' && (
+                <div className="flex items-center space-x-1.5">
+                  <Building2 className="w-4 h-4 text-emerald-500" />
+                  <select
+                    value={selectedCampusNode}
+                    onChange={(e) => setSelectedCampusNode(e.target.value)}
+                    className="bg-white dark:bg-zinc-900 border border-emerald-500/40 text-xs font-bold text-emerald-700 dark:text-emerald-400 rounded-full px-3.5 py-2 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30 cursor-pointer shadow-xs btn-tactile"
+                  >
+                    <option value="ALL">🌐 All Campus Nodes</option>
+                    {availableCampuses.map((c) => (
+                      <option key={c._id || c.name} value={c.name}>
+                        🏛️ {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="flex items-center space-x-1.5">
+                <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-200 rounded-full px-4 py-2 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30 cursor-pointer shadow-xs btn-tactile"
+                >
+                  <option value="newest">Sort: Newest First</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="rating_desc">Highest Peer Rating</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -576,17 +635,27 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
               <div className="w-14 h-14 bg-zinc-100 dark:bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-4 text-zinc-600 dark:text-zinc-300">
                 <PackageOpen className="w-7 h-7 stroke-[1.8]" />
               </div>
-              <h3 className="text-lg font-black text-zinc-900 dark:text-white mb-1 tracking-tight">No gear listed yet on {user.campus_name || 'your campus'}</h3>
+              <h3 className="text-lg font-black text-zinc-900 dark:text-white mb-1 tracking-tight">
+                {user?.role === 'ADMIN'
+                  ? `No gear listed yet in ${selectedCampusNode === 'ALL' ? 'the network' : selectedCampusNode}`
+                  : `No gear listed yet on ${user.campus_name || 'your campus'}`
+                }
+              </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto mb-6 leading-relaxed">
-                Be the first student to list a scientific calculator, drafter, cycle, or lab gear on your campus node!
+                {user?.role === 'ADMIN'
+                  ? 'There are currently no active listings published for this campus node in the database.'
+                  : 'Be the first student to list a scientific calculator, drafter, cycle, or lab gear on your campus node!'
+                }
               </p>
-              <button
-                onClick={onNavigateToList}
-                className="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-6 py-3 rounded-full shadow-md shadow-emerald-600/20 btn-tactile cursor-pointer"
-              >
-                <PlusCircle className="w-4 h-4 stroke-[2.5]" />
-                <span>+ List Gear on Your Campus</span>
-              </button>
+              {user?.role !== 'ADMIN' && (
+                <button
+                  onClick={onNavigateToList}
+                  className="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-6 py-3 rounded-full shadow-md shadow-emerald-600/20 btn-tactile cursor-pointer"
+                >
+                  <PlusCircle className="w-4 h-4 stroke-[2.5]" />
+                  <span>+ List Gear on Your Campus</span>
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -1110,6 +1179,16 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
                       <span>Delete</span>
                     </button>
                   </div>
+                </div>
+              ) : user?.role === 'ADMIN' ? (
+                <div className="p-3.5 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-200">
+                  <span className="flex items-center space-x-2 font-bold">
+                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                    <span>Campus Administrator View • Peer Equipment Active</span>
+                  </span>
+                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800">
+                    {selectedItem.campus_name || selectedItem.campus_code || 'Campus Network'}
+                  </span>
                 </div>
               ) : (
                 <button

@@ -7,13 +7,101 @@ import {
   ShoppingBag, 
   ShieldCheck, 
   User, 
-  History 
+  History,
+  AlertTriangle,
+  BarChart3
 } from 'lucide-react';
 
 const MobileBottomNav = ({ activeTab, setActiveTab, onOpenAuth }) => {
   const { user } = useAuth();
 
   const isRentalsActive = activeTab === 'my-rentals' || activeTab === 'my-rentals-renter' || activeTab === 'my-rentals-owner' || activeTab === 'history';
+
+  // Dedicated Admin Mobile Navigation Bar: ONLY Explore, Disputes, Impact, and Admin Console
+  if (user?.role === 'ADMIN') {
+    return (
+      <nav 
+        aria-label="Admin Mobile Navigation"
+        className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-zinc-800/80 shadow-2xl px-3 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] transition-colors duration-200"
+      >
+        <div className="max-w-md mx-auto flex items-center justify-around">
+          
+          {/* Admin Tab 1: Explore */}
+          <button
+            onClick={() => setActiveTab('explore')}
+            className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer ${
+              activeTab === 'explore'
+                ? 'text-emerald-600 dark:text-emerald-400 font-black'
+                : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-semibold'
+            }`}
+          >
+            <div className="relative">
+              <Compass className={`w-5 h-5 ${activeTab === 'explore' ? 'stroke-[2.6]' : 'stroke-[1.8]'}`} />
+              {activeTab === 'explore' && (
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
+              )}
+            </div>
+            <span className="text-[10px] mt-0.5 tracking-tight">Explore</span>
+          </button>
+
+          {/* Admin Tab 2: Disputes */}
+          <button
+            onClick={() => setActiveTab('disputes')}
+            className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer ${
+              activeTab === 'disputes'
+                ? 'text-amber-600 dark:text-amber-400 font-black'
+                : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-semibold'
+            }`}
+          >
+            <div className="relative">
+              <AlertTriangle className={`w-5 h-5 ${activeTab === 'disputes' ? 'stroke-[2.6]' : 'stroke-[1.8]'}`} />
+              {activeTab === 'disputes' && (
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400"></span>
+              )}
+            </div>
+            <span className="text-[10px] mt-0.5 tracking-tight">Disputes</span>
+          </button>
+
+          {/* Admin Tab 3: Impact */}
+          <button
+            onClick={() => setActiveTab('analytics')}
+            className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer ${
+              activeTab === 'analytics'
+                ? 'text-cyan-600 dark:text-cyan-400 font-black'
+                : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-semibold'
+            }`}
+          >
+            <div className="relative">
+              <BarChart3 className={`w-5 h-5 ${activeTab === 'analytics' ? 'stroke-[2.6]' : 'stroke-[1.8]'}`} />
+              {activeTab === 'analytics' && (
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-cyan-600 dark:bg-cyan-400"></span>
+              )}
+            </div>
+            <span className="text-[10px] mt-0.5 tracking-tight">Impact</span>
+          </button>
+
+          {/* Admin Tab 4: Admin Console */}
+          <button
+            onClick={() => setActiveTab('admin')}
+            className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer ${
+              activeTab === 'admin'
+                ? 'text-indigo-600 dark:text-indigo-400 font-black'
+                : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-semibold'
+            }`}
+          >
+            <div className="relative">
+              <ShieldCheck className={`w-5 h-5 ${activeTab === 'admin' ? 'stroke-[2.6]' : 'stroke-[1.8]'}`} />
+              {activeTab === 'admin' && (
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
+              )}
+            </div>
+            <span className="text-[10px] mt-0.5 tracking-tight font-bold">Admin</span>
+          </button>
+
+        </div>
+      </nav>
+    );
+  }
 
   return (
     <nav 

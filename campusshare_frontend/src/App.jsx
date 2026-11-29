@@ -31,6 +31,16 @@ const AppContent = () => {
   const [authOrigin, setAuthOrigin] = useState(null);
   const lastClickRef = useRef({ x: typeof window !== 'undefined' ? window.innerWidth / 2 : 500, y: 100 });
 
+  // For Admin: restrict navigation exclusively to Explore, Disputes, Impact (Analytics), and Admin Console
+  useEffect(() => {
+    if (user?.role === 'ADMIN') {
+      const studentOnlyTabs = ['list-item', 'demand-board', 'my-rentals', 'my-rentals-renter', 'my-rentals-owner', 'history'];
+      if (studentOnlyTabs.includes(activeTab)) {
+        setActiveTab('admin');
+      }
+    }
+  }, [user, activeTab]);
+
   useEffect(() => {
     const handleGlobalClick = (e) => {
       if (e.clientX && e.clientY) {

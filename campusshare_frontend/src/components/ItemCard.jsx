@@ -128,6 +128,15 @@ const ItemCard = ({ item, onSelect, onBook, animationDelayClass = '' }) => {
                 <Tag className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400" />
                 <span>Manage</span>
               </button>
+            ) : user?.role === 'ADMIN' ? (
+              <button
+                onClick={() => onSelect(item)}
+                className="flex-1 py-2 px-3.5 font-bold text-xs rounded-xl bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/60 btn-tactile flex items-center justify-center space-x-1 cursor-pointer"
+                title="Inspect campus listing"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Inspect</span>
+              </button>
             ) : (
               <button
                 disabled={!isAvailable}

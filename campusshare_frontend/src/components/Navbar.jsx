@@ -149,13 +149,17 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
     showToast('You have been signed out safely. See you soon!', 'info', 'Signed Out');
   };
 
-  const navItems = [
+  const navItems = user?.role === 'ADMIN' ? [
+    { id: 'explore', label: 'Explore', icon: Compass },
+    { id: 'disputes', label: 'Disputes', icon: AlertTriangle },
+    { id: 'analytics', label: 'Impact', icon: BarChart3 },
+    { id: 'admin', label: 'Admin', icon: ShieldCheck, isAdmin: true },
+  ] : [
     { id: 'explore', label: 'Explore', icon: Compass },
     { id: 'demand-board', label: 'Requests', icon: Bell, requiresAuth: true },
     ...(user ? [{ id: 'my-rentals', label: 'Rentals', icon: ShoppingBag }] : []),
     { id: 'disputes', label: 'Disputes', icon: AlertTriangle },
     { id: 'analytics', label: 'Impact', icon: BarChart3 },
-    ...(user?.role === 'ADMIN' ? [{ id: 'admin', label: 'Admin', icon: ShieldCheck, isAdmin: true }] : []),
   ];
 
   return (
@@ -268,21 +272,23 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
                   );
                 })}
 
-                {/* Dedicated "+ List Gear" Primary Action Button */}
-                <button
-                  onClick={() => {
-                    if (!user) onOpenAuth('login');
-                    else setActiveTab('list-item');
-                  }}
-                  className={`ml-1 px-3.5 py-1.5 rounded-full text-xs font-black transition-all duration-200 flex items-center space-x-1.5 cursor-pointer shadow-md active:scale-95 group whitespace-nowrap shrink-0 ${
-                    activeTab === 'list-item'
-                      ? 'bg-emerald-600 text-white shadow-emerald-600/40 ring-2 ring-emerald-400/50'
-                      : 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white shadow-emerald-500/30 hover:shadow-lg hover:scale-[1.02]'
-                  }`}
-                >
-                  <PlusCircle className="w-3.5 h-3.5 stroke-[2.8] group-hover:rotate-90 transition-transform duration-300 shrink-0" />
-                  <span>+ List Gear</span>
-                </button>
+                {/* Dedicated "+ List Gear" Primary Action Button (Students Only) */}
+                {user?.role !== 'ADMIN' && (
+                  <button
+                    onClick={() => {
+                      if (!user) onOpenAuth('login');
+                      else setActiveTab('list-item');
+                    }}
+                    className={`ml-1 px-3.5 py-1.5 rounded-full text-xs font-black transition-all duration-200 flex items-center space-x-1.5 cursor-pointer shadow-md active:scale-95 group whitespace-nowrap shrink-0 ${
+                      activeTab === 'list-item'
+                        ? 'bg-emerald-600 text-white shadow-emerald-600/40 ring-2 ring-emerald-400/50'
+                        : 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white shadow-emerald-500/30 hover:shadow-lg hover:scale-[1.02]'
+                    }`}
+                  >
+                    <PlusCircle className="w-3.5 h-3.5 stroke-[2.8] group-hover:rotate-90 transition-transform duration-300 shrink-0" />
+                    <span>+ List Gear</span>
+                  </button>
+                )}
               </nav>
             </div>
 
@@ -324,28 +330,30 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
                     )}
                   </button>
 
-                  {/* Responsive Fintech B-Money Pill */}
-                  <div 
-                    onClick={() => {
-                      setMoneyModalInitialView('CHOICE');
-                      setShowManageMoneyModal(true);
-                    }}
-                    className="flex items-center space-x-1.5 bg-gradient-to-r from-zinc-950 via-zinc-900 to-black dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-950 hover:from-zinc-900 hover:to-zinc-850 dark:hover:from-zinc-850 dark:hover:to-zinc-900 border border-zinc-800/90 dark:border-white/[0.12] text-white px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all duration-200 shadow-sm hover:shadow-md hover:border-emerald-500/50 active:scale-95 group select-none shrink-0"
-                    title="Open B-Money Portal (Recharge & Withdraw)"
-                  >
-                    {/* Concentric Animated Pulse Beacon */}
-                    <span className="relative flex h-2 w-2 shrink-0">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
+                  {/* Responsive Fintech B-Money Pill (Students Only) */}
+                  {user?.role !== 'ADMIN' && (
+                    <div 
+                      onClick={() => {
+                        setMoneyModalInitialView('CHOICE');
+                        setShowManageMoneyModal(true);
+                      }}
+                      className="flex items-center space-x-1.5 bg-gradient-to-r from-zinc-950 via-zinc-900 to-black dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-950 hover:from-zinc-900 hover:to-zinc-850 dark:hover:from-zinc-850 dark:hover:to-zinc-900 border border-zinc-800/90 dark:border-white/[0.12] text-white px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all duration-200 shadow-sm hover:shadow-md hover:border-emerald-500/50 active:scale-95 group select-none shrink-0"
+                      title="Open B-Money Portal (Recharge & Withdraw)"
+                    >
+                      {/* Concentric Animated Pulse Beacon */}
+                      <span className="relative flex h-2 w-2 shrink-0">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                      </span>
 
-                    <span className="font-mono font-black text-xs text-zinc-100 group-hover:text-emerald-300 transition-colors whitespace-nowrap">
-                      ₹{Number(user.wallet_balance || 0).toFixed(0)}
-                    </span>
-                    <span className="text-[10px] text-zinc-400 group-hover:text-white transition-colors pl-0.5 shrink-0">
-                      +
-                    </span>
-                  </div>
+                      <span className="font-mono font-black text-xs text-zinc-100 group-hover:text-emerald-300 transition-colors whitespace-nowrap">
+                        ₹{Number(user.wallet_balance || 0).toFixed(0)}
+                      </span>
+                      <span className="text-[10px] text-zinc-400 group-hover:text-white transition-colors pl-0.5 shrink-0">
+                        +
+                      </span>
+                    </div>
+                  )}
 
                   {/* High-Visibility User Profile Avatar Button */}
                   <div className="relative shrink-0 overflow-visible" ref={profileContainerRef}>
@@ -459,159 +467,205 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
                           </div>
                         )}
 
-                        {/* SECTION: My Listed Items */}
-                        <div className="px-3 py-2.5 bg-slate-50/80 dark:bg-zinc-900/60 border-b border-slate-100 dark:border-zinc-800">
-                          <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center space-x-1.5 text-purple-700 dark:text-purple-400">
-                              <Tag className="w-3.5 h-3.5" />
-                              <span className="text-[11px] font-black uppercase tracking-wider">My Listed Items</span>
-                            </div>
-                            <button
-                              onClick={() => {
-                                setShowProfileMenu(false);
-                                setActiveTab('my-rentals-owner');
-                              }}
-                              className="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer"
-                            >
-                              View All ({userListings.length})
-                            </button>
-                          </div>
-
-                          {loadingListings ? (
-                            <div className="py-3 text-center text-xs text-slate-400">Loading your gear...</div>
-                          ) : userListings.length > 0 ? (
-                            <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                              {userListings.slice(0, 3).map((item) => (
-                                <div
-                                  key={item._id || item.id}
-                                  className="flex items-center justify-between p-1.5 rounded-xl bg-white dark:bg-zinc-800/80 border border-slate-200/60 dark:border-zinc-700/60 text-xs shadow-2xs hover:border-indigo-300 transition"
-                                >
-                                  <div className="flex items-center space-x-2 min-w-0">
-                                    <img
-                                      src={item.photo_url || item.images?.[0] || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=100&auto=format&fit=crop&q=60'}
-                                      alt={item.title}
-                                      className="w-7 h-7 rounded-lg object-cover shrink-0 bg-slate-100 dark:bg-zinc-700"
-                                      onError={(e) => {
-                                        e.target.src = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=100&auto=format&fit=crop&q=60';
-                                      }}
-                                    />
-                                    <div className="min-w-0">
-                                      <p className="font-bold text-slate-800 dark:text-zinc-200 truncate max-w-[120px]">{item.title}</p>
-                                      <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">₹{item.rental_rate}/day</p>
-                                    </div>
-                                  </div>
-                                  <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md ${
-                                    item.status === 'AVAILABLE' 
-                                      ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
-                                      : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                                  }`}>
-                                    {item.status}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          ) : (
-                            <div className="py-2.5 text-center">
-                              <p className="text-xs text-slate-400 dark:text-zinc-500">No items listed yet</p>
+                        {/* SECTION: My Listed Items (Students Only) */}
+                        {user?.role !== 'ADMIN' && (
+                          <div className="px-3 py-2.5 bg-slate-50/80 dark:bg-zinc-900/60 border-b border-slate-100 dark:border-zinc-800">
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center space-x-1.5 text-purple-700 dark:text-purple-400">
+                                <Tag className="w-3.5 h-3.5" />
+                                <span className="text-[11px] font-black uppercase tracking-wider">My Listed Items</span>
+                              </div>
                               <button
                                 onClick={() => {
                                   setShowProfileMenu(false);
-                                  setActiveTab('list-item');
+                                  setActiveTab('my-rentals-owner');
                                 }}
-                                className="mt-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-bold hover:underline block mx-auto cursor-pointer"
+                                className="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer"
                               >
-                                + List Your First Resource
+                                View All ({userListings.length})
                               </button>
                             </div>
-                          )}
-                        </div>
+
+                            {loadingListings ? (
+                              <div className="py-3 text-center text-xs text-slate-400">Loading your gear...</div>
+                            ) : userListings.length > 0 ? (
+                              <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                                {userListings.slice(0, 3).map((item) => (
+                                  <div
+                                    key={item._id || item.id}
+                                    className="flex items-center justify-between p-1.5 rounded-xl bg-white dark:bg-zinc-800/80 border border-slate-200/60 dark:border-zinc-700/60 text-xs shadow-2xs hover:border-indigo-300 transition"
+                                  >
+                                    <div className="flex items-center space-x-2 min-w-0">
+                                      <img
+                                        src={item.photo_url || item.images?.[0] || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=100&auto=format&fit=crop&q=60'}
+                                        alt={item.title}
+                                        className="w-7 h-7 rounded-lg object-cover shrink-0 bg-slate-100 dark:bg-zinc-700"
+                                        onError={(e) => {
+                                          e.target.src = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=100&auto=format&fit=crop&q=60';
+                                        }}
+                                      />
+                                      <div className="min-w-0">
+                                        <p className="font-bold text-slate-800 dark:text-zinc-200 truncate max-w-[120px]">{item.title}</p>
+                                        <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">₹{item.rental_rate}/day</p>
+                                      </div>
+                                    </div>
+                                    <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md ${
+                                      item.status === 'AVAILABLE' 
+                                        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                                        : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
+                                    }`}>
+                                      {item.status}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="py-2.5 text-center">
+                                <p className="text-xs text-slate-400 dark:text-zinc-500">No items listed yet</p>
+                                <button
+                                  onClick={() => {
+                                    setShowProfileMenu(false);
+                                    setActiveTab('list-item');
+                                  }}
+                                  className="mt-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-bold hover:underline block mx-auto cursor-pointer"
+                                >
+                                  + List Your First Resource
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         {/* SECTION: Navigation Options */}
                         <div className="p-1.5 space-y-0.5">
-                          {user?.role === 'ADMIN' && (
-                            <button
-                              onClick={() => {
-                                setActiveTab('admin');
-                                setShowProfileMenu(false);
-                              }}
-                              className="w-full text-left px-3.5 py-2 text-xs font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 rounded-xl flex items-center justify-between transition cursor-pointer mb-1 border border-indigo-200 dark:border-indigo-800/60"
-                            >
-                              <div className="flex items-center space-x-2">
-                                <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                                <span>Campus Admin Console</span>
-                              </div>
-                              <ArrowUpRight className="w-3 h-3 text-indigo-400" />
-                            </button>
+                          {user?.role === 'ADMIN' ? (
+                            <>
+                              <button
+                                onClick={() => {
+                                  setActiveTab('admin');
+                                  setShowProfileMenu(false);
+                                }}
+                                className="w-full text-left px-3.5 py-2 text-xs font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 rounded-xl flex items-center justify-between transition cursor-pointer mb-1 border border-indigo-200 dark:border-indigo-800/60"
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                                  <span>Campus Admin Console</span>
+                                </div>
+                                <ArrowUpRight className="w-3 h-3 text-indigo-400" />
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setActiveTab('explore');
+                                  setShowProfileMenu(false);
+                                }}
+                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 dark:hover:text-emerald-400 rounded-xl flex items-center justify-between transition cursor-pointer"
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                                  <span>Explore Campus Gear</span>
+                                </div>
+                                <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setActiveTab('disputes');
+                                  setShowProfileMenu(false);
+                                }}
+                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-400 rounded-xl flex items-center justify-between transition cursor-pointer"
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <AlertTriangle className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+                                  <span>Disputes Resolution</span>
+                                </div>
+                                <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setActiveTab('analytics');
+                                  setShowProfileMenu(false);
+                                }}
+                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 hover:text-cyan-700 dark:hover:text-cyan-400 rounded-xl flex items-center justify-between transition cursor-pointer"
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <BarChart3 className="w-4 h-4 text-cyan-500 dark:text-cyan-400" />
+                                  <span>Campus Impact Analytics</span>
+                                </div>
+                                <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                onClick={() => {
+                                  setActiveTab('list-item');
+                                  setShowProfileMenu(false);
+                                }}
+                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 dark:hover:text-emerald-400 rounded-xl flex items-center justify-between transition cursor-pointer"
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <PlusCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                                  <span className="font-bold text-emerald-700 dark:text-emerald-400">+ List New Resource</span>
+                                </div>
+                                <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
+                              </button>
+
+                              <button
+                                onClick={() => {
+                                  setActiveTab('history');
+                                  setShowProfileMenu(false);
+                                }}
+                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 rounded-xl flex items-center justify-between transition cursor-pointer"
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <History className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
+                                  <span>History</span>
+                                </div>
+                                <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
+                              </button>
+
+                              <button
+                                onClick={() => {
+                                  setActiveTab('my-rentals-renter');
+                                  setShowProfileMenu(false);
+                                }}
+                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 rounded-xl flex items-center justify-between transition cursor-pointer"
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <ShoppingBag className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
+                                  <span>Items I'm Renting</span>
+                                </div>
+                                <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
+                              </button>
+
+                              <button
+                                onClick={() => {
+                                  setActiveTab('my-rentals-owner');
+                                  setShowProfileMenu(false);
+                                }}
+                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-700 dark:hover:text-purple-400 rounded-xl flex items-center justify-between transition cursor-pointer"
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <Tag className="w-4 h-4 text-purple-500 dark:text-purple-400" />
+                                  <span>All Listings & Escrow Ledger</span>
+                                </div>
+                                <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
+                              </button>
+
+                              <button
+                                onClick={() => {
+                                  setActiveTab('demand-board');
+                                  setShowProfileMenu(false);
+                                }}
+                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 rounded-xl flex items-center justify-between transition cursor-pointer"
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <Bell className="w-4 h-4 text-slate-400 dark:text-zinc-500" />
+                                  <span>Requests Board</span>
+                                </div>
+                                <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
+                              </button>
+                            </>
                           )}
-                          <button
-                            onClick={() => {
-                              setActiveTab('list-item');
-                              setShowProfileMenu(false);
-                            }}
-                            className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 dark:hover:text-emerald-400 rounded-xl flex items-center justify-between transition cursor-pointer"
-                          >
-                            <div className="flex items-center space-x-2">
-                              <PlusCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                              <span className="font-bold text-emerald-700 dark:text-emerald-400">+ List New Resource</span>
-                            </div>
-                            <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
-                          </button>
-
-                          <button
-                            onClick={() => {
-                              setActiveTab('history');
-                              setShowProfileMenu(false);
-                            }}
-                            className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 rounded-xl flex items-center justify-between transition cursor-pointer"
-                          >
-                            <div className="flex items-center space-x-2">
-                              <History className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
-                              <span>History</span>
-                            </div>
-                            <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
-                          </button>
-
-                          <button
-                            onClick={() => {
-                              setActiveTab('my-rentals-renter');
-                              setShowProfileMenu(false);
-                            }}
-                            className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 rounded-xl flex items-center justify-between transition cursor-pointer"
-                          >
-                            <div className="flex items-center space-x-2">
-                              <ShoppingBag className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
-                              <span>Items I'm Renting</span>
-                            </div>
-                            <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
-                          </button>
-
-                          <button
-                            onClick={() => {
-                              setActiveTab('my-rentals-owner');
-                              setShowProfileMenu(false);
-                            }}
-                            className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-700 dark:hover:text-purple-400 rounded-xl flex items-center justify-between transition cursor-pointer"
-                          >
-                            <div className="flex items-center space-x-2">
-                              <Tag className="w-4 h-4 text-purple-500 dark:text-purple-400" />
-                              <span>All Listings & Escrow Ledger</span>
-                            </div>
-                            <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
-                          </button>
-
-                          <button
-                            onClick={() => {
-                              setActiveTab('demand-board');
-                              setShowProfileMenu(false);
-                            }}
-                            className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 rounded-xl flex items-center justify-between transition cursor-pointer"
-                          >
-                            <div className="flex items-center space-x-2">
-                              <Bell className="w-4 h-4 text-slate-400 dark:text-zinc-500" />
-                              <span>Requests Board</span>
-                            </div>
-                            <ArrowUpRight className="w-3 h-3 text-slate-300 dark:text-zinc-600" />
-                          </button>
                         </div>
 
                         <div className="border-t border-slate-100 dark:border-zinc-800 mx-2 my-1"></div>
@@ -742,18 +796,20 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
               })}
             </div>
 
-            {/* List Gear Mobile CTA */}
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                if (!user) onOpenAuth('login');
-                else setActiveTab('list-item');
-              }}
-              className="w-full py-2.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-2xl text-xs font-black transition flex items-center justify-center space-x-2 shadow-lg shadow-emerald-950/20 cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>+ List New Gear for Rent</span>
-            </button>
+            {/* List Gear Mobile CTA (Students Only) */}
+            {user?.role !== 'ADMIN' && (
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  if (!user) onOpenAuth('login');
+                  else setActiveTab('list-item');
+                }}
+                className="w-full py-2.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-2xl text-xs font-black transition flex items-center justify-center space-x-2 shadow-lg shadow-emerald-950/20 cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4" />
+                <span>+ List New Gear for Rent</span>
+              </button>
+            )}
 
             {/* Admin Console Quick Link */}
             <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">

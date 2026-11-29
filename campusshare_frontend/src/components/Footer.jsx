@@ -77,16 +77,29 @@ const Footer = ({ setActiveTab, onOpenAuth, user }) => {
 
             {/* Quick Action Button */}
             <div className="pt-2 flex items-center space-x-3">
-              <button
-                onClick={() => {
-                  if (!user) onOpenAuth('login');
-                  else setActiveTab('list-item');
-                }}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md shadow-emerald-950 cursor-pointer btn-tactile"
-              >
-                <PlusCircle className="w-3.5 h-3.5" />
-                <span>List Idle Gear</span>
-              </button>
+              {user?.role === 'ADMIN' ? (
+                <button
+                  onClick={() => {
+                    setActiveTab('admin');
+                    scrollToTop();
+                  }}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md shadow-emerald-950 cursor-pointer btn-tactile"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Admin Console</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => {
+                    if (!user) onOpenAuth('login');
+                    else setActiveTab('list-item');
+                  }}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shadow-md shadow-emerald-950 cursor-pointer btn-tactile"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  <span>List Idle Gear</span>
+                </button>
+              )}
               
               <button
                 onClick={() => {
@@ -249,42 +262,67 @@ const Footer = ({ setActiveTab, onOpenAuth, user }) => {
                   <span>Admin Console</span>
                 </button>
               </li>
-              <li>
-                <button
-                  onClick={() => {
-                    if (!user) onOpenAuth('login');
-                    else setActiveTab('demand-board');
-                  }}
-                  className="text-zinc-400 hover:text-white transition flex items-center space-x-1.5 group cursor-pointer"
-                >
-                  <span className="text-zinc-600 group-hover:text-amber-400 transition-colors">›</span>
-                  <span>Gear Requests Board</span>
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => {
-                    if (!user) onOpenAuth('login');
-                    else setActiveTab('my-rentals');
-                  }}
-                  className="text-zinc-400 hover:text-white transition flex items-center space-x-1.5 group cursor-pointer"
-                >
-                  <span className="text-zinc-600 group-hover:text-amber-400 transition-colors">›</span>
-                  <span>My Active Rentals</span>
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => {
-                    if (!user) onOpenAuth('register');
-                    else setActiveTab('history');
-                  }}
-                  className="text-zinc-400 hover:text-white transition flex items-center space-x-1.5 group cursor-pointer"
-                >
-                  <span className="text-zinc-600 group-hover:text-amber-400 transition-colors">›</span>
-                  <span>Student Ledger</span>
-                </button>
-              </li>
+              {user?.role === 'ADMIN' ? (
+                <>
+                  <li>
+                    <button
+                      onClick={() => setActiveTab('disputes')}
+                      className="text-zinc-400 hover:text-white transition flex items-center space-x-1.5 group cursor-pointer"
+                    >
+                      <span className="text-zinc-600 group-hover:text-amber-400 transition-colors">›</span>
+                      <span>Disputes Moderation</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => setActiveTab('analytics')}
+                      className="text-zinc-400 hover:text-white transition flex items-center space-x-1.5 group cursor-pointer"
+                    >
+                      <span className="text-zinc-600 group-hover:text-amber-400 transition-colors">›</span>
+                      <span>Impact Analytics</span>
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <button
+                      onClick={() => {
+                        if (!user) onOpenAuth('login');
+                        else setActiveTab('demand-board');
+                      }}
+                      className="text-zinc-400 hover:text-white transition flex items-center space-x-1.5 group cursor-pointer"
+                    >
+                      <span className="text-zinc-600 group-hover:text-amber-400 transition-colors">›</span>
+                      <span>Gear Requests Board</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => {
+                        if (!user) onOpenAuth('login');
+                        else setActiveTab('my-rentals');
+                      }}
+                      className="text-zinc-400 hover:text-white transition flex items-center space-x-1.5 group cursor-pointer"
+                    >
+                      <span className="text-zinc-600 group-hover:text-amber-400 transition-colors">›</span>
+                      <span>My Active Rentals</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => {
+                        if (!user) onOpenAuth('register');
+                        else setActiveTab('history');
+                      }}
+                      className="text-zinc-400 hover:text-white transition flex items-center space-x-1.5 group cursor-pointer"
+                    >
+                      <span className="text-zinc-600 group-hover:text-amber-400 transition-colors">›</span>
+                      <span>Student Ledger</span>
+                    </button>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
 
