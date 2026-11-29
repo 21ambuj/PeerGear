@@ -715,14 +715,6 @@ def login_view(request):
         users_col.update_one({"_id": user["_id"]}, {"$set": {"password_hash": current_salted}})
         user["password_hash"] = current_salted
 
-    # Check if student account has been suspended by campus administration
-    if user.get("is_blocked", False):
-        reason = user.get("blocked_reason") or "Violation of campus community safety guidelines"
-        return JsonResponse({
-            "error": f"Your account has been suspended by campus administration. Reason: {reason}",
-            "is_blocked": True
-        }, status=403)
-
     # Route administrative accounts to the dedicated Admin Portal
     if user.get("role") == "ADMIN":
         return JsonResponse({
@@ -757,7 +749,7 @@ def profile_view(request):
     if not user:
         return JsonResponse({"error": "Unauthorized. Please login."}, status=401)
 
-    if user.get("is_blocked", False):
+    if request.method == "PUT" and user.get("is_blocked", False):
         reason = user.get("blocked_reason") or "Violation of campus community guidelines"
         return JsonResponse({
             "error": f"Your campus account has been suspended by administration. Reason: {reason}",
@@ -811,7 +803,7 @@ def wallet_view(request):
     if not user:
         return JsonResponse({"error": "Unauthorized. Please login."}, status=401)
 
-    if user.get("is_blocked", False):
+    if request.method == "POST" and user.get("is_blocked", False):
         reason = user.get("blocked_reason") or "Violation of campus community guidelines"
         return JsonResponse({
             "error": f"Your campus account has been suspended by administration. Reason: {reason}",
@@ -1000,7 +992,7 @@ def wallet_history_view(request):
     if not user:
         return JsonResponse({"error": "Unauthorized. Please login."}, status=401)
 
-    if user.get("is_blocked", False):
+    if request.method == "POST" and user.get("is_blocked", False):
         reason = user.get("blocked_reason") or "Violation of campus community guidelines"
         return JsonResponse({
             "error": f"Your campus account has been suspended by administration. Reason: {reason}",

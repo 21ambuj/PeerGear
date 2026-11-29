@@ -18,6 +18,7 @@ import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import SnakeCursor from './components/SnakeCursor';
 import DogLoader from './components/DogLoader';
+import BlockedUserScreen from './components/BlockedUserScreen';
 import { Bell, ShieldCheck } from 'lucide-react';
 
 const AppContent = () => {
@@ -82,6 +83,16 @@ const AppContent = () => {
     setAuthModalOpen(true);
   };
 
+  // If student account is suspended by administration, render ONLY the BlockedUserScreen card
+  if (user && user.is_blocked) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex flex-col font-sans text-slate-100">
+        <SnakeCursor />
+        <BlockedUserScreen />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#07080b] flex flex-col font-sans text-slate-800 dark:text-zinc-100 transition-colors duration-200">
       
@@ -104,25 +115,6 @@ const AppContent = () => {
         onOpenNotifications={() => setShowNotificationsModal(true)}
         onOpenAuth={openAuth}
       />
-
-      {/* Account Suspended Persistent Banner */}
-      {user && user.is_blocked && (
-        <div className="bg-red-600 text-white px-4 py-3 text-xs shadow-md animate-in slide-in-from-top-2 duration-200">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5">
-            <div className="flex items-center space-x-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse shrink-0"></span>
-              <span className="font-extrabold uppercase tracking-wide">Account Suspended:</span>
-              <span>
-                Your campus account has been suspended by administration.
-                {user.blocked_reason && (
-                  <strong className="ml-1 text-red-100 font-semibold italic">"{user.blocked_reason}"</strong>
-                )}
-                {' '}Listing, renting, and booking permissions are disabled. Please contact campus administration to resolve.
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Student ID Rejection Action Banner */}
       {user && user.id_card_status === 'REJECTED' && (
