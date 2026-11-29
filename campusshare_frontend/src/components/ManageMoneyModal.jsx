@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { razorpayApi } from '../api/client';
@@ -210,14 +209,13 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
     setTimeout(() => setTopupStep(3), 900);
 
     setTimeout(async () => {
-      const activeAppName = upiApps.find(a => a.id === selectedUpiApp)?.name || 'Campus UPI';
-      const txnRef = `TXN_UPI_${Date.now().toString().slice(-8)}`;
+      const txnRef = `TXN_SANDBOX_${Date.now().toString().slice(-8)}`;
       const utr = `43${Math.floor(1000000000 + Math.random() * 9000000000)}`;
 
       try {
         await topupWallet(amt, {
-          payment_method: topupMethod === 'UPI_QR' ? 'UPI_DYNAMIC_QR' : `UPI_${selectedUpiApp}`,
-          gateway_app: topupMethod === 'UPI_QR' ? 'Scan & Pay QR' : activeAppName,
+          payment_method: 'SANDBOX_INSTANT',
+          gateway_app: 'Instant Campus Sandbox',
           transaction_ref: txnRef,
           utr_number: utr
         });
@@ -227,7 +225,7 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
           transaction_ref: txnRef,
           utr_number: utr,
           amount: amt,
-          gateway_app: topupMethod === 'UPI_QR' ? 'Dynamic UPI QR' : activeAppName,
+          gateway_app: 'Instant Campus Sandbox',
           timestamp: new Date().toISOString()
         });
 
@@ -314,8 +312,6 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
       }
     }, 1400);
   };
-
-  const dynamicQrString = `upi://pay?pa=rentaxe.escrow@icici&pn=RentAxe%20Campus%20Escrow&am=${topupAmount}&cu=INR&tn=Campus%20Escrow%20Recharge`;
 
   return (
     <div 
@@ -537,21 +533,25 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                 </div>
               ) : (
                 /* Top-Up Form */
-                <div className="space-y-3.5">
-                  {/* AMOUNT SELECTION */}
+                <div className="space-y-4">
+                  {/* 1. SELECT RECHARGE AMOUNT */}
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">
-                      Select Top-Up Amount (₹)
-                    </label>
-                    <div className="grid grid-cols-5 gap-1.5 mb-2">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
+                        Recharge Amount (INR)
+                      </label>
+                      <span className="text-[10px] text-slate-400 font-mono">Min ₹1.00</span>
+                    </div>
+
+                    <div className="grid grid-cols-5 gap-1.5 mb-2.5">
                       {[100, 200, 500, 1000, 2000].map((amt) => (
                         <button
                           key={amt}
                           type="button"
                           onClick={() => setTopupAmount(amt)}
-                          className={`py-1.5 text-xs font-bold rounded-xl border transition cursor-pointer ${
+                          className={`py-2 text-xs font-bold rounded-xl border transition cursor-pointer ${
                             Number(topupAmount) === amt
-                              ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                              ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                               : 'bg-white dark:bg-zinc-850 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800'
                           }`}
                         >
@@ -559,52 +559,58 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                         </button>
                       ))}
                     </div>
+
                     <div className="relative">
-                      <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400 dark:text-zinc-500">₹</span>
+                      <span className="absolute left-3.5 top-2.5 text-sm font-bold text-slate-400 dark:text-zinc-500">₹</span>
                       <input
                         type="number"
                         value={topupAmount}
                         onChange={(e) => setTopupAmount(e.target.value)}
-                        placeholder="Enter amount (min ₹1)"
+                        placeholder="Enter custom amount"
                         min="1"
-                        className="w-full pl-7 pr-3 py-2 bg-slate-50 dark:bg-zinc-850 border border-slate-300 dark:border-zinc-700 rounded-xl text-xs font-bold text-slate-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:bg-white dark:focus:bg-zinc-850 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                        className="w-full pl-8 pr-4 py-2.5 bg-slate-50 dark:bg-zinc-850 border border-slate-300 dark:border-zinc-700 rounded-xl text-sm font-bold text-slate-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:bg-white dark:focus:bg-zinc-850 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 transition-all"
                       />
                     </div>
                   </div>
 
-                  {/* FEATURED: RAZORPAY INSTANT GATEWAY (UPI, QR CODE, CARDS) */}
-                  <div className="p-3.5 bg-gradient-to-br from-indigo-50/90 via-white to-purple-50/90 dark:from-indigo-950/40 dark:via-zinc-900 dark:to-purple-950/30 rounded-2xl border-2 border-indigo-500/40 dark:border-indigo-500/50 shadow-sm space-y-2.5">
+                  {/* 2. INDUSTRY-LEVEL RAZORPAY PAYMENT CARD (PRIMARY GATEWAY) */}
+                  <div className="relative overflow-hidden p-4 bg-gradient-to-br from-indigo-50/90 via-white to-purple-50/90 dark:from-zinc-900 dark:via-zinc-900 dark:to-indigo-950/40 rounded-2xl border-2 border-indigo-500/30 dark:border-indigo-500/40 shadow-sm space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <div className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-xs">
-                          <CreditCard className="w-3.5 h-3.5" />
+                      <div className="flex items-center space-x-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                          <CreditCard className="w-4 h-4" />
                         </div>
-                        <span className="text-xs font-black text-indigo-950 dark:text-indigo-200 uppercase tracking-wide">
-                          Razorpay Standard Checkout
-                        </span>
+                        <div>
+                          <h4 className="text-xs font-black text-slate-900 dark:text-zinc-100 tracking-wide flex items-center space-x-1.5">
+                            <span>Razorpay Secure Checkout</span>
+                          </h4>
+                          <p className="text-[10px] text-slate-500 dark:text-zinc-400">
+                            PCI-DSS Level 1 Compliant • 256-Bit SSL Encrypted
+                          </p>
+                        </div>
                       </div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 flex items-center space-x-1">
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 flex items-center space-x-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Official Gateway</span>
+                        <span>Live Gateway</span>
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-slate-600 dark:text-zinc-300 leading-snug">
-                      Opens official Razorpay modal to pay via <strong>UPI Apps</strong> (GPay, PhonePe, Paytm), <strong>Dynamic QR Code</strong>, or <strong>Add Debit/Credit Card</strong>.
+                    <p className="text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed">
+                      Instant settlement to your B-Money Escrow Wallet. Pay securely with <strong>Debit & Credit Cards</strong>, <strong>UPI (GPay / PhonePe / Paytm / QR)</strong>, or <strong>NetBanking</strong>.
                     </p>
 
-                    <div className="grid grid-cols-3 gap-1.5 text-center text-[10px] font-bold">
-                      <div className="p-1.5 bg-white/90 dark:bg-zinc-800/90 rounded-xl border border-indigo-100 dark:border-zinc-700 text-indigo-700 dark:text-indigo-300 flex items-center justify-center space-x-1">
-                        <Smartphone className="w-3 h-3" />
-                        <span>UPI Apps</span>
+                    <div className="grid grid-cols-3 gap-1.5 text-center text-[10px] font-semibold text-slate-700 dark:text-zinc-300">
+                      <div className="py-1 px-1.5 bg-white/80 dark:bg-zinc-800/80 rounded-lg border border-slate-200/80 dark:border-zinc-700 flex items-center justify-center space-x-1">
+                        <CreditCard className="w-3 h-3 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                        <span className="truncate">Cards (All Banks)</span>
                       </div>
-                      <div className="p-1.5 bg-white/90 dark:bg-zinc-800/90 rounded-xl border border-indigo-100 dark:border-zinc-700 text-purple-700 dark:text-purple-300 flex items-center justify-center space-x-1">
-                        <QrCode className="w-3 h-3" />
-                        <span>Scan QR</span>
+                      <div className="py-1 px-1.5 bg-white/80 dark:bg-zinc-800/80 rounded-lg border border-slate-200/80 dark:border-zinc-700 flex items-center justify-center space-x-1">
+                        <Smartphone className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                        <span className="truncate">UPI & QR Code</span>
                       </div>
-                      <div className="p-1.5 bg-white/90 dark:bg-zinc-800/90 rounded-xl border border-indigo-100 dark:border-zinc-700 text-emerald-700 dark:text-emerald-300 flex items-center justify-center space-x-1">
-                        <CreditCard className="w-3 h-3" />
-                        <span>Add Card</span>
+                      <div className="py-1 px-1.5 bg-white/80 dark:bg-zinc-800/80 rounded-lg border border-slate-200/80 dark:border-zinc-700 flex items-center justify-center space-x-1">
+                        <Building2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span className="truncate">NetBanking</span>
                       </div>
                     </div>
 
@@ -612,89 +618,41 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                       type="button"
                       onClick={handleRazorpayCheckout}
                       disabled={!topupAmount || Number(topupAmount) < 1}
-                      className="w-full py-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-md shadow-indigo-600/30 transition cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2 btn-tactile"
+                      className="w-full py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-md shadow-indigo-600/30 transition cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2 btn-tactile"
                     >
-                      <CreditCard className="w-4 h-4" />
-                      <span>Pay ₹{Number(topupAmount || 0).toFixed(2)} with Razorpay (UPI, QR, Card)</span>
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Proceed to Pay ₹{Number(topupAmount || 0).toFixed(2)} via Razorpay</span>
                     </button>
                   </div>
 
-                  {/* IN-MODAL UPI & QR SCANNER PREVIEW */}
-                  <div className="space-y-2 pt-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
-                        Or Pay via In-Modal UPI & QR
+                  {/* 3. RAPID SANDBOX SIMULATION CARD (DEVELOPER & VIVA TESTING) */}
+                  <div className="p-3.5 bg-slate-50 dark:bg-zinc-900/60 rounded-2xl border border-slate-200/80 dark:border-zinc-800 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center space-x-1.5 font-bold text-slate-700 dark:text-zinc-300">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                        <span>Instant Sandbox Testing</span>
+                      </div>
+                      <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                        Zero Gateway Charge
                       </span>
-                      <span className="text-[10px] text-slate-400">Campus Escrow Account</span>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setTopupMethod('UPI_QR')}
-                        className={`p-2 rounded-xl border text-xs font-bold transition cursor-pointer flex items-center justify-center space-x-1.5 ${
-                          topupMethod === 'UPI_QR'
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-600 dark:border-emerald-500 text-emerald-900 dark:text-emerald-300'
-                            : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-750 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800'
-                        }`}
-                      >
-                        <QrCode className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                        <span>Scan Dynamic QR</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTopupMethod('UPI_APP')}
-                        className={`p-2 rounded-xl border text-xs font-bold transition cursor-pointer flex items-center justify-center space-x-1.5 ${
-                          topupMethod === 'UPI_APP'
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-600 dark:border-emerald-500 text-emerald-900 dark:text-emerald-300'
-                            : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-750 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800'
-                        }`}
-                      >
-                        <Smartphone className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                        <span>UPI Apps (GPay / PhonePe)</span>
-                      </button>
-                    </div>
-
-                    {topupMethod === 'UPI_QR' ? (
-                      <div className="p-3 bg-slate-50 dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 text-center space-y-2">
-                        <div className="w-32 h-32 bg-white p-2 rounded-xl shadow-xs border border-slate-200 dark:border-zinc-700 mx-auto flex items-center justify-center">
-                          <QRCodeSVG value={dynamicQrString} size={112} level="H" />
-                        </div>
-                        <span className="text-[10px] text-slate-500 dark:text-zinc-400 block">
-                          Scan with any UPI app to simulate recharge of ₹{Number(topupAmount || 0).toFixed(2)}
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-5 gap-2">
-                        {upiApps.map((app) => (
-                          <button
-                            key={app.id}
-                            type="button"
-                            onClick={() => setSelectedUpiApp(app.id)}
-                            className={`p-2 rounded-xl border flex flex-col items-center justify-center space-y-1 transition cursor-pointer ${
-                              selectedUpiApp === app.id
-                                ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-600 dark:border-emerald-500 text-emerald-900 dark:text-emerald-300 font-bold ring-1 ring-emerald-500'
-                                : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-750 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800'
-                            }`}
-                          >
-                            <div className={`w-7 h-7 rounded-lg bg-gradient-to-tr ${app.color} text-white flex items-center justify-center font-bold text-[9px]`}>
-                              {app.icon}
-                            </div>
-                            <span className="text-[10px] truncate max-w-full">{app.name}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
+                    <p className="text-[10px] text-slate-500 dark:text-zinc-400 leading-normal">
+                      Simulate immediate balance credit for evaluation demos and testing campus equipment escrow reservations without bank transactions.
+                    </p>
                     <button
                       type="button"
                       onClick={handleSimulateTopup}
                       disabled={!topupAmount || Number(topupAmount) <= 0}
-                      className="w-full py-2 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-slate-700 dark:text-zinc-300 rounded-xl font-bold text-xs transition cursor-pointer flex items-center justify-center space-x-1.5"
+                      className="w-full py-2 bg-white dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-750 text-slate-700 dark:text-zinc-200 rounded-xl font-bold text-xs border border-slate-200 dark:border-zinc-700 transition cursor-pointer flex items-center justify-center space-x-1.5 shadow-2xs"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Instant Test Sandbox Recharge (No Gateway)</span>
+                      <span>⚡ Instant Test Sandbox Recharge (₹{Number(topupAmount || 0).toFixed(2)})</span>
                     </button>
+                  </div>
+
+                  {/* Escrow Trust Indicator */}
+                  <div className="flex items-center space-x-2 text-[10px] text-slate-500 dark:text-zinc-400 px-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>Funds deposited to B-Money are 100% refundable to your bank upon equipment check-in.</span>
                   </div>
                 </div>
               )}
