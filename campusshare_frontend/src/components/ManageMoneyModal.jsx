@@ -575,29 +575,19 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
 
                   {/* 2. INDUSTRY-LEVEL RAZORPAY PAYMENT CARD (PRIMARY GATEWAY) */}
                   <div className="relative overflow-hidden p-4 bg-gradient-to-br from-indigo-50/90 via-white to-purple-50/90 dark:from-zinc-900 dark:via-zinc-900 dark:to-indigo-950/40 rounded-2xl border-2 border-indigo-500/30 dark:border-indigo-500/40 shadow-sm space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-                          <CreditCard className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <h4 className="text-xs font-black text-slate-900 dark:text-zinc-100 tracking-wide flex items-center space-x-1.5">
-                            <span>Razorpay Secure Checkout</span>
-                          </h4>
-                          <p className="text-[10px] text-slate-500 dark:text-zinc-400">
-                            PCI-DSS Level 1 Compliant • 256-Bit SSL Encrypted
-                          </p>
-                        </div>
+                    <div className="flex items-center space-x-2.5">
+                      <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                        <CreditCard className="w-4 h-4" />
                       </div>
-                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 flex items-center space-x-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Live Gateway</span>
-                      </span>
+                      <div>
+                        <h4 className="text-xs font-black text-slate-900 dark:text-zinc-100 tracking-wide flex items-center space-x-1.5">
+                          <span>Razorpay Secure Checkout</span>
+                        </h4>
+                        <p className="text-[10px] text-slate-500 dark:text-zinc-400">
+                          PCI-DSS Level 1 Compliant • 256-Bit SSL Encrypted
+                        </p>
+                      </div>
                     </div>
-
-                    <p className="text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed">
-                      Instant settlement to your B-Money Escrow Wallet. Pay securely with <strong>Debit & Credit Cards</strong>, <strong>UPI (GPay / PhonePe / Paytm / QR)</strong>, or <strong>NetBanking</strong>.
-                    </p>
 
                     <div className="grid grid-cols-3 gap-1.5 text-center text-[10px] font-semibold text-slate-700 dark:text-zinc-300">
                       <div className="py-1 px-1.5 bg-white/80 dark:bg-zinc-800/80 rounded-lg border border-slate-200/80 dark:border-zinc-700 flex items-center justify-center space-x-1">
@@ -636,9 +626,6 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                         Zero Gateway Charge
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-500 dark:text-zinc-400 leading-normal">
-                      Simulate immediate balance credit for evaluation demos and testing campus equipment escrow reservations without bank transactions.
-                    </p>
                     <button
                       type="button"
                       onClick={handleSimulateTopup}
