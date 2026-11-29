@@ -28,12 +28,15 @@ import {
 } from 'lucide-react';
 
 const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM', originPos = null }) => {
-  const { user, login, register, loginWithVerifiedSession, updateUserState } = useAuth();
+  const { user, login, register, loginWithVerifiedSession, updateUserState, refreshUser } = useAuth();
   const { showToast } = useToast();
   
   const [mode, setMode] = useState(initialMode); // 'login' or 'register'
   const [regStep, setRegStep] = useState(initialStep); // 'FORM' | 'OTP' | 'ID_CARD' | 'SUCCESS'
   const isSubmittingRef = useRef(false);
+  const prevIsOpenRef = useRef(false);
+  const prevInitialStepRef = useRef(initialStep);
+  const prevInitialModeRef = useRef(initialMode);
 
   // Calculate fly-in trajectory from trigger button coordinates to screen center
   const flyOffsets = React.useMemo(() => {
@@ -72,15 +75,26 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM
 
   useEffect(() => {
     if (isOpen) {
-      setMode(initialMode);
-      setRegStep(initialStep);
-      setError('');
+      const isNewlyOpened = !prevIsOpenRef.current;
+      const stepChanged = prevInitialStepRef.current !== initialStep;
+      const modeChanged = prevInitialModeRef.current !== initialMode;
+
+      if (isNewlyOpened || stepChanged || modeChanged) {
+        setMode(initialMode);
+        setRegStep(initialStep);
+        setError('');
+      }
       loadCampuses();
       if (user?.campus_name) {
         setSelectedCampus(user.campus_name);
       }
+    } else {
+      setError('');
     }
-  }, [isOpen, initialMode, initialStep, user]);
+    prevIsOpenRef.current = isOpen;
+    prevInitialStepRef.current = initialStep;
+    prevInitialModeRef.current = initialMode;
+  }, [isOpen, initialMode, initialStep, user?.campus_name]);
 
   const handleAddNewCampus = async (nameToAdd) => {
     const trimmed = nameToAdd.trim();
@@ -259,9 +273,13 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM
       // ONLY authenticate the student now that OTP is confirmed!
       if (res.data?.token && res.data?.user) {
         loginWithVerifiedSession(res.data.token, res.data.user);
+        if (res.data.user.campus_name) {
+          setSelectedCampus(res.data.user.campus_name);
+        }
       }
 
-      showToast('Email verified successfully! Now please upload your Student ID Card.', 'success', 'Email Verified');
+      loadCampuses();
+      showToast('Email verified successfully! Please select your university campus and upload your College ID.', 'success', 'Email Verified');
       // Transition to Step 3: ID Card Upload
       setRegStep('ID_CARD');
     } catch (err) {
@@ -393,6 +411,19 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSkipIdUpload = async () => {
+    if (selectedCampus && selectedCampus.trim()) {
+      try {
+        await authApi.updateCampus({ campus_name: selectedCampus.trim() });
+        if (refreshUser) await refreshUser();
+      } catch (err) {
+        console.warn('Could not save campus name on skip:', err);
+      }
+    }
+    showToast('Welcome to RentAxe! You can upload your Student ID anytime from your profile.', 'info', 'ID Upload Deferred');
+    onClose();
   };
 
   // =========================================================================
@@ -765,6 +796,14 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialStep = 'FORM
               >
                 <span>{loading ? 'Submitting ID...' : 'Submit ID & Complete Verification'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSkipIdUpload}
+                className="w-full py-2 text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200 text-xs font-semibold transition cursor-pointer text-center"
+              >
+                Skip ID upload for now & explore campus
               </button>
             </form>
           </div>

@@ -111,7 +111,7 @@ def test_full_flow():
     dummy_pdf_content = b"%PDF-1.4 ... dummy college id content ..."
     uploaded_pdf = SimpleUploadedFile("student_id.pdf", dummy_pdf_content, content_type="application/pdf")
     
-    req = rf.post("/api/accounts/upload-id-card/", data={"id_card": uploaded_pdf}, HTTP_AUTHORIZATION=f"Bearer {token}")
+    req = rf.post("/api/accounts/upload-id-card/", data={"id_card": uploaded_pdf, "campus_name": "Delhi Technological University (DTU)"}, HTTP_AUTHORIZATION=f"Bearer {token}")
     res = upload_id_card_view(req)
     assert res.status_code == 200, f"Expected 200, got {res.status_code}: {res.content}"
     id_res = json.loads(res.content)

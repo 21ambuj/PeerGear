@@ -655,6 +655,7 @@ def upload_id_card_view(request):
         {
             "$set": {
                 "id_card_file": file_url,
+                "id_card_url": file_url,
                 "id_card_filename": original_filename,
                 "id_card_filetype": file_type,
                 "id_card_status": "PENDING_VERIFICATION",
