@@ -127,7 +127,7 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
 
       // 3. Configure Razorpay modal options
       const options = {
-        key: key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_U64iRlnNKdwaZG',
+        key: key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || '',
         amount: amount,
         currency: currency || 'INR',
         name: 'RentAxe Campus',
