@@ -35,7 +35,7 @@ from accounts.utils import (
     check_user_blocked,
     check_user_id_verified
 )
-from accounts.email_service import send_verification_email
+from accounts.email_service import send_verification_email, send_password_reset_email
 from campusshare_backend.security import sanitize_text, safe_str, safe_float
 from pymongo.errors import DuplicateKeyError
 
@@ -337,6 +337,219 @@ def resend_email_otp_view(request):
 
     send_verification_email(email, new_otp, user.get("name", "Student"))
     return JsonResponse({"message": f"A fresh verification code has been sent to {email}."}, status=200)
+
+@csrf_exempt
+def forgot_password_view(request):
+    """
+    POST /api/accounts/forgot-password/
+    Initiates password reset by issuing a 6-digit OTP code to the user's verified email.
+    """
+    if request.method != "POST":
+        return JsonResponse({"error": "Method not allowed. Use POST."}, status=405)
+
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+        email = safe_str(data.get("email", "")).strip().lower()
+    except Exception:
+        return JsonResponse({"error": "Invalid JSON body."}, status=400)
+
+    if not email:
+        return JsonResponse({"error": "Email address is required."}, status=400)
+
+    if "@" not in email or "." not in email.split("@")[-1]:
+        return JsonResponse({"error": "Please provide a valid email address."}, status=400)
+
+    users_col = get_users_collection()
+    user = users_col.find_one({"email": email})
+    if not user:
+        return JsonResponse({
+            "error": "No account found registered with this email address. Please check your spelling or register."
+        }, status=404)
+
+    otps_col = get_email_otps_collection()
+    now = datetime.now(timezone.utc)
+
+    # Invalidate previous unverified reset OTPs for this email
+    otps_col.update_many(
+        {"email": email, "purpose": "PASSWORD_RESET", "is_used": False},
+        {"$set": {"is_used": True}}
+    )
+
+    new_otp = f"{random.randint(100000, 999999)}"
+    otps_col.insert_one({
+        "email": email,
+        "otp": new_otp,
+        "purpose": "PASSWORD_RESET",
+        "expires_at": now + timedelta(minutes=10),
+        "attempts": 0,
+        "is_used": False,
+        "created_at": now
+    })
+
+    user_name = user.get("name") or "Student"
+    send_password_reset_email(email, new_otp, user_name)
+
+    return JsonResponse({
+        "message": f"A 6-digit password reset code has been sent to {email}.",
+        "email": email
+    }, status=200)
+
+@csrf_exempt
+def verify_reset_otp_view(request):
+    """
+    POST /api/accounts/verify-reset-otp/
+    Validates the 6-digit reset OTP before allowing user to enter a new password.
+    """
+    if request.method != "POST":
+        return JsonResponse({"error": "Method not allowed. Use POST."}, status=405)
+
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+        email = safe_str(data.get("email", "")).strip().lower()
+        otp_entered = "".join(filter(str.isdigit, str(data.get("otp", ""))))
+    except Exception:
+        return JsonResponse({"error": "Invalid JSON body."}, status=400)
+
+    if not email or not otp_entered:
+        return JsonResponse({"error": "Email and 6-digit verification code are required."}, status=400)
+
+    if len(otp_entered) != 6:
+        return JsonResponse({"error": "Please enter a valid 6-digit verification code."}, status=400)
+
+    otps_col = get_email_otps_collection()
+    users_col = get_users_collection()
+
+    user = users_col.find_one({"email": email})
+    if not user:
+        return JsonResponse({"error": "Account not found with this email."}, status=404)
+
+    otp_record = otps_col.find_one(
+        {"email": email, "purpose": "PASSWORD_RESET", "is_used": False},
+        sort=[("created_at", -1)]
+    )
+
+    if not otp_record:
+        return JsonResponse({"error": "No active password reset request found. Please request a new code."}, status=400)
+
+    now_ts = datetime.now(timezone.utc).timestamp()
+    exp = otp_record.get("expires_at")
+    exp_ts = 0
+    if isinstance(exp, datetime):
+        if exp.tzinfo is None:
+            exp = exp.replace(tzinfo=timezone.utc)
+        exp_ts = exp.timestamp()
+
+    if exp_ts and now_ts > exp_ts:
+        return JsonResponse({"error": "Reset code has expired. Please request a new one."}, status=400)
+
+    if otp_record.get("attempts", 0) >= 5:
+        return JsonResponse({"error": "Too many failed attempts. Please request a new code."}, status=400)
+
+    expected_otp = "".join(filter(str.isdigit, str(otp_record.get("otp", ""))))
+    if otp_entered != expected_otp:
+        otps_col.update_one({"_id": otp_record["_id"]}, {"$inc": {"attempts": 1}})
+        remaining = max(0, 5 - (otp_record.get("attempts", 0) + 1))
+        return JsonResponse({
+            "error": f"Invalid verification code. {remaining} attempt(s) remaining."
+        }, status=400)
+
+    return JsonResponse({
+        "message": "Reset code verified successfully. Please enter your new password.",
+        "valid": True
+    }, status=200)
+
+@csrf_exempt
+def reset_password_view(request):
+    """
+    POST /api/accounts/reset-password/
+    Verifies reset OTP and updates user's password with PBKDF2/argon2 hash.
+    """
+    if request.method != "POST":
+        return JsonResponse({"error": "Method not allowed. Use POST."}, status=405)
+
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+        email = safe_str(data.get("email", "")).strip().lower()
+        otp_entered = "".join(filter(str.isdigit, str(data.get("otp", ""))))
+        new_password = str(data.get("new_password", ""))
+    except Exception:
+        return JsonResponse({"error": "Invalid JSON body."}, status=400)
+
+    if not email or not otp_entered or not new_password:
+        return JsonResponse({"error": "Email, 6-digit code, and new password are required."}, status=400)
+
+    if len(new_password) < 6:
+        return JsonResponse({"error": "New password must be at least 6 characters long."}, status=400)
+
+    users_col = get_users_collection()
+    otps_col = get_email_otps_collection()
+    notifs_col = get_notifications_collection()
+
+    user = users_col.find_one({"email": email})
+    if not user:
+        return JsonResponse({"error": "Account not found."}, status=404)
+
+    otp_record = otps_col.find_one(
+        {"email": email, "purpose": "PASSWORD_RESET", "is_used": False},
+        sort=[("created_at", -1)]
+    )
+
+    if not otp_record:
+        return JsonResponse({"error": "No active reset request found. Please request a code again."}, status=400)
+
+    now_ts = datetime.now(timezone.utc).timestamp()
+    exp = otp_record.get("expires_at")
+    exp_ts = 0
+    if isinstance(exp, datetime):
+        if exp.tzinfo is None:
+            exp = exp.replace(tzinfo=timezone.utc)
+        exp_ts = exp.timestamp()
+
+    if exp_ts and now_ts > exp_ts:
+        return JsonResponse({"error": "Reset code has expired. Please request a new one."}, status=400)
+
+    expected_otp = "".join(filter(str.isdigit, str(otp_record.get("otp", ""))))
+    if otp_entered != expected_otp:
+        otps_col.update_one({"_id": otp_record["_id"]}, {"$inc": {"attempts": 1}})
+        remaining = max(0, 5 - (otp_record.get("attempts", 0) + 1))
+        return JsonResponse({
+            "error": f"Invalid verification code. {remaining} attempt(s) remaining."
+        }, status=400)
+
+    # Invalidate the OTP
+    otps_col.update_one({"_id": otp_record["_id"]}, {"$set": {"is_used": True}})
+
+    # Securely update the user's password hash in MongoDB
+    new_hash = hash_password(new_password)
+    now = datetime.now(timezone.utc)
+    users_col.update_one(
+        {"_id": user["_id"]},
+        {
+            "$set": {
+                "password_hash": new_hash,
+                "updated_at": now
+            }
+        }
+    )
+
+    # Insert security alert notification
+    try:
+        notifs_col.insert_one({
+            "user_id": user["_id"],
+            "type": "SECURITY_ALERT",
+            "title": "Password Reset Successfully",
+            "message": "Your account password was updated. If you did not make this change, please contact campus security immediately.",
+            "is_read": False,
+            "created_at": now
+        })
+    except Exception:
+        pass
+
+    return JsonResponse({
+        "message": "Your password has been reset successfully! You can now sign in with your new password.",
+        "success": True,
+        "email": email
+    }, status=200)
 
 @csrf_exempt
 def upload_id_card_view(request):

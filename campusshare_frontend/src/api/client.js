@@ -29,6 +29,9 @@ api.interceptors.request.use(
 
 export const authApi = {
   login: (credentials) => api.post('/accounts/login/', credentials),
+  forgotPassword: (data) => api.post('/accounts/forgot-password/', data),
+  verifyResetOtp: (data) => api.post('/accounts/verify-reset-otp/', data),
+  resetPassword: (data) => api.post('/accounts/reset-password/', data),
   register: (data) => api.post('/accounts/register/', data),
   verifyEmailOtp: (data) => api.post('/accounts/verify-email-otp/', data),
   resendEmailOtp: (data) => api.post('/accounts/resend-email-otp/', data),

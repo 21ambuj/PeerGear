@@ -53,10 +53,10 @@ const AdminLoginPage = ({ onLoginSuccess, onBackToStudent }) => {
   };
 
   const handleFillDemoAdmin = () => {
-    setEmail('admin@college.edu');
-    setPassword('AdminPassword123!');
+    setEmail('adminrentaxe@gmail.com');
+    setPassword('adminrentaxe563');
     setError('');
-    showToast('Demo administrator credentials filled. Click "Sign In to Admin Console".', 'info', 'Demo Admin');
+    showToast('Platform administrator credentials filled.', 'info', 'Admin Credentials');
   };
 
   return (
