@@ -39,6 +39,7 @@ import {
   Headphones
 } from 'lucide-react';
 import AdminSupportDeskPanel from '../components/AdminSupportDeskPanel';
+import AdminFinancialLedgerPanel from '../components/AdminFinancialLedgerPanel';
 
 const getDocumentUrl = (filePath) => {
   if (!filePath) return '';
@@ -296,9 +297,27 @@ const AdminDashboardPage = () => {
             Live 24/7
           </span>
         </button>
+
+        <button
+          type="button"
+          onClick={() => setAdminActiveTab('FINANCE_LEDGER')}
+          className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition cursor-pointer ${
+            adminActiveTab === 'FINANCE_LEDGER'
+              ? 'bg-gradient-to-r from-emerald-600 to-indigo-600 text-white shadow-md shadow-emerald-600/20'
+              : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
+          }`}
+        >
+          <CreditCard className="w-4 h-4" />
+          <span>Financial Ledger &amp; Real Payouts</span>
+          <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[10px] font-mono font-bold">
+            Razorpay + Payouts
+          </span>
+        </button>
       </div>
 
-      {adminActiveTab === 'SUPPORT_DESK' ? (
+      {adminActiveTab === 'FINANCE_LEDGER' ? (
+        <AdminFinancialLedgerPanel />
+      ) : adminActiveTab === 'SUPPORT_DESK' ? (
         <AdminSupportDeskPanel />
       ) : (
         <>

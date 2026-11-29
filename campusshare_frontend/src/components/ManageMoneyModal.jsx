@@ -197,50 +197,8 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
     }
   };
 
-  // EXECUTE TOP-UP (SANDBOX SIMULATION)
-  const handleSimulateTopup = async () => {
-    const amt = Number(topupAmount);
-    if (!amt || amt <= 0) return;
-
-    setTopupProcessing(true);
-    setTopupStep(1);
-
-    setTimeout(() => setTopupStep(2), 450);
-    setTimeout(() => setTopupStep(3), 900);
-
-    setTimeout(async () => {
-      const txnRef = `TXN_SANDBOX_${Date.now().toString().slice(-8)}`;
-      const utr = `43${Math.floor(1000000000 + Math.random() * 9000000000)}`;
-
-      try {
-        await topupWallet(amt, {
-          payment_method: 'SANDBOX_INSTANT',
-          gateway_app: 'Instant Campus Sandbox',
-          transaction_ref: txnRef,
-          utr_number: utr
-        });
-        await refreshUser();
-
-        setTopupReceipt({
-          transaction_ref: txnRef,
-          utr_number: utr,
-          amount: amt,
-          gateway_app: 'Instant Campus Sandbox',
-          timestamp: new Date().toISOString()
-        });
-
-        showToast(`₹${amt.toFixed(2)} credited to your campus wallet!`, 'success', 'Wallet Recharged');
-        if (onSuccess) onSuccess();
-      } catch (err) {
-        showToast('Top-up failed. Please retry.', 'error', 'Error');
-      } finally {
-        setTopupProcessing(false);
-      }
-    }, 1350);
-  };
-
   // EXECUTE WITHDRAWAL
-  const handleSimulateWithdrawal = async (e) => {
+  const handleExecuteWithdrawal = async (e) => {
     e.preventDefault();
     setWithdrawError('');
 
@@ -268,49 +226,41 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
     setWithdrawProcessing(true);
     setWithdrawStep(1);
 
-    setTimeout(() => setWithdrawStep(2), 500);
-    setTimeout(() => setWithdrawStep(3), 950);
-
-    setTimeout(async () => {
-      const payoutRef = `PAYOUT_IMPS_${Date.now().toString().slice(-8)}`;
-      const utr = `43${Math.floor(1000000000 + Math.random() * 9000000000)}`;
+    try {
       const destination = payoutMethod === 'UPI' 
         ? destinationUpi 
         : `A/C ...${bankAccount.slice(-4) || 'Bank'} (${bankIfsc})`;
 
-      try {
-        const res = await withdrawFunds({
-          amount: amt,
-          payout_method: payoutMethod === 'UPI' ? 'UPI_IMPS' : 'BANK_IMPS',
-          destination_upi: destinationUpi,
-          bank_account: bankAccount,
-          bank_ifsc: bankIfsc,
-          beneficiary_name: beneficiaryName,
-          transaction_ref: payoutRef,
-          utr_number: utr
-        });
+      const res = await withdrawFunds({
+        amount: amt,
+        payout_method: payoutMethod === 'UPI' ? 'UPI' : 'BANK',
+        destination_upi: destinationUpi,
+        bank_account: bankAccount,
+        bank_ifsc: bankIfsc,
+        beneficiary_name: beneficiaryName
+      });
 
-        await refreshUser();
+      await refreshUser();
 
-        setWithdrawReceipt({
-          transaction_ref: payoutRef,
-          utr_number: utr,
-          amount: amt,
-          destination: destination,
-          timestamp: new Date().toISOString(),
-          balance_after: res.wallet_balance
-        });
+      setWithdrawReceipt({
+        request_id: res.request_id || res.data?.request_id || `WDR-${Date.now().toString().slice(-5)}`,
+        amount: amt,
+        destination: destination,
+        timestamp: new Date().toISOString(),
+        balance_after: res.wallet_balance !== undefined ? res.wallet_balance : res.data?.wallet_balance,
+        status: 'PENDING_ADMIN_PAYOUT',
+        processing_window: '24 to 72 business hours'
+      });
 
-        showToast(`₹${amt.toFixed(2)} successfully disbursed to ${destination}!`, 'success', 'Payout Dispatched');
-        if (onSuccess) onSuccess();
-      } catch (err) {
-        const msg = err.response?.data?.error || 'Failed to process payout.';
-        setWithdrawError(msg);
-        showToast(msg, 'error', 'Withdrawal Failed');
-      } finally {
-        setWithdrawProcessing(false);
-      }
-    }, 1400);
+      showToast(`Withdrawal request of ₹${amt.toFixed(2)} queued for verification (24-72h).`, 'success', 'Request Submitted');
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      const msg = err.response?.data?.error || 'Failed to submit withdrawal request.';
+      setWithdrawError(msg);
+      showToast(msg, 'error', 'Withdrawal Error');
+    } finally {
+      setWithdrawProcessing(false);
+    }
   };
 
   return (
@@ -615,27 +565,6 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                     </button>
                   </div>
 
-                  {/* 3. RAPID SANDBOX SIMULATION CARD (DEVELOPER & VIVA TESTING) */}
-                  <div className="p-3.5 bg-slate-50 dark:bg-zinc-900/60 rounded-2xl border border-slate-200/80 dark:border-zinc-800 space-y-2.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <div className="flex items-center space-x-1.5 font-bold text-slate-700 dark:text-zinc-300">
-                        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                        <span>Instant Sandbox Testing</span>
-                      </div>
-                      <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                        Zero Gateway Charge
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleSimulateTopup}
-                      disabled={!topupAmount || Number(topupAmount) <= 0}
-                      className="w-full py-2 bg-white dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-750 text-slate-700 dark:text-zinc-200 rounded-xl font-bold text-xs border border-slate-200 dark:border-zinc-700 transition cursor-pointer flex items-center justify-center space-x-1.5 shadow-2xs"
-                    >
-                      <span>⚡ Instant Test Sandbox Recharge (₹{Number(topupAmount || 0).toFixed(2)})</span>
-                    </button>
-                  </div>
-
                   {/* Escrow Trust Indicator */}
                   <div className="flex items-center space-x-2 text-[10px] text-slate-500 dark:text-zinc-400 px-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -655,25 +584,25 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                   <div className="relative w-16 h-16 mx-auto">
                     <div className="absolute inset-0 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin"></div>
                     <div className="absolute inset-0 flex items-center justify-center text-indigo-700">
-                      <ArrowUpRight className="w-7 h-7" />
+                      <Clock className="w-7 h-7" />
                     </div>
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-slate-900 dark:text-zinc-100">Disbursing Instant Payout</h3>
-                    <p className="text-xs text-slate-500 dark:text-zinc-400">Connecting to NPCI IMPS Payout Switch...</p>
+                    <h3 className="text-base font-black text-slate-900 dark:text-zinc-100">Submitting Withdrawal Request</h3>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400">Reserving balance and queuing for campus administrative review...</p>
                   </div>
                   <div className="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-3.5 text-left max-w-sm mx-auto space-y-2 text-xs">
-                    <div className={`flex items-center space-x-2 ${withdrawStep >= 1 ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-400 dark:text-zinc-500'}`}>
-                      <RefreshCw className={`w-3.5 h-3.5 ${withdrawStep === 1 ? 'animate-spin' : ''}`} />
-                      <span>1. Validating Beneficiary UPI VPA / Account...</span>
-                    </div>
-                    <div className={`flex items-center space-x-2 ${withdrawStep >= 2 ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-400 dark:text-zinc-500'}`}>
+                    <div className="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 font-bold">
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>2. Authorizing Debit from Escrow Reserve...</span>
+                      <span>1. Validating Beneficiary UPI / Account Details...</span>
                     </div>
-                    <div className={`flex items-center space-x-2 ${withdrawStep >= 3 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-400 dark:text-zinc-500'}`}>
+                    <div className="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 font-bold">
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>2. Reserving Available Escrow Balance...</span>
+                    </div>
+                    <div className="flex items-center space-x-2 text-emerald-600 dark:text-emerald-400 font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>3. IMPS Direct Bank Payout Dispatched!</span>
+                      <span>3. Request Dispatched to Admin Payout Desk!</span>
                     </div>
                   </div>
                 </div>
@@ -681,21 +610,23 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                 /* Success Digital Payout Voucher */
                 <div className="space-y-4">
                   <div className="text-center">
-                    <div className="w-14 h-14 bg-indigo-100 dark:bg-indigo-950/60 rounded-full flex items-center justify-center mx-auto mb-2 text-indigo-600 dark:text-indigo-400 shadow-inner">
-                      <CheckCircle2 className="w-8 h-8" />
+                    <div className="w-14 h-14 bg-amber-100 dark:bg-amber-950/60 rounded-full flex items-center justify-center mx-auto mb-2 text-amber-600 dark:text-amber-400 shadow-inner">
+                      <Clock className="w-8 h-8" />
                     </div>
-                    <h3 className="text-lg font-black text-slate-900 dark:text-zinc-100">₹{withdrawReceipt.amount.toFixed(2)} Disbursed to Bank!</h3>
-                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Instant transfer completed via IMPS</p>
+                    <h3 className="text-lg font-black text-slate-900 dark:text-zinc-100">Withdrawal Request Queued!</h3>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                      Estimated processing time: <strong className="text-indigo-600 dark:text-indigo-400 font-semibold">24 to 72 business hours</strong>
+                    </p>
                   </div>
 
                   <div className="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 text-xs space-y-2.5">
                     <div className="flex justify-between pb-2 border-b border-slate-200 dark:border-zinc-800">
-                      <span className="text-slate-500 dark:text-zinc-400">Payout Reference:</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Request Reference:</span>
                       <div className="flex items-center space-x-1 font-mono font-bold text-slate-800 dark:text-zinc-200">
-                        <span>{withdrawReceipt.transaction_ref}</span>
+                        <span>{withdrawReceipt.request_id}</span>
                         <button 
                           type="button" 
-                          onClick={() => copyToClipboard(withdrawReceipt.transaction_ref, 'payout_ref')}
+                          onClick={() => copyToClipboard(withdrawReceipt.request_id, 'payout_ref')}
                           className="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 p-0.5 cursor-pointer"
                         >
                           {copiedField === 'payout_ref' ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3" />}
@@ -703,12 +634,18 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                       </div>
                     </div>
                     <div className="flex justify-between pb-2 border-b border-slate-200 dark:border-zinc-800">
-                      <span className="text-slate-500 dark:text-zinc-400">Bank UTR Number:</span>
-                      <span className="font-mono font-bold text-slate-900 dark:text-zinc-100">{withdrawReceipt.utr_number}</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Requested Amount:</span>
+                      <span className="font-mono font-black text-emerald-600 dark:text-emerald-400 text-sm">₹{withdrawReceipt.amount.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between pb-2 border-b border-slate-200 dark:border-zinc-800">
                       <span className="text-slate-500 dark:text-zinc-400">Destination Account:</span>
                       <span className="font-semibold text-slate-800 dark:text-zinc-200">{withdrawReceipt.destination}</span>
+                    </div>
+                    <div className="flex justify-between pb-2 border-b border-slate-200 dark:border-zinc-800">
+                      <span className="text-slate-500 dark:text-zinc-400">Payout Status:</span>
+                      <span className="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold uppercase text-[10px]">
+                        Pending Admin Review
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500 dark:text-zinc-400">Remaining Balance:</span>
@@ -716,23 +653,42 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                     </div>
                   </div>
 
+                  {/* 72 Hours Processing Explainer Card */}
+                  <div className="p-3 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 rounded-2xl text-[11px] text-indigo-900 dark:text-indigo-300 leading-relaxed space-y-1">
+                    <p className="font-bold flex items-center space-x-1.5">
+                      <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      <span>Security &amp; Manual Verification Notice</span>
+                    </p>
+                    <p className="text-slate-600 dark:text-zinc-400">
+                      Our campus finance administrator will review your withdrawal details and manually dispatch the interbank transfer to your account within <strong>24 to 72 business hours</strong>. You will receive an in-app alert with the official Bank UTR number as soon as funds are released.
+                    </p>
+                  </div>
+
                   <button
                     type="button"
                     onClick={onClose}
-                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition cursor-pointer"
+                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition cursor-pointer shadow-md"
                   >
-                    Done & Return to Catalog
+                    Done &amp; Return to Catalog
                   </button>
                 </div>
               ) : (
                 /* Withdrawal Form */
-                <form onSubmit={handleSimulateWithdrawal} className="space-y-4">
+                <form onSubmit={handleExecuteWithdrawal} className="space-y-4">
                   {withdrawError && (
                     <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 rounded-xl text-xs flex items-start space-x-2">
                       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{withdrawError}</span>
                     </div>
                   )}
+
+                  {/* 72-Hour Processing Banner */}
+                  <div className="p-3 bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/40 rounded-2xl text-[11px] text-amber-900 dark:text-amber-300 flex items-start space-x-2">
+                    <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                    <p className="leading-relaxed">
+                      <strong>Processing Window:</strong> Payout requests undergo manual administrative verification and are disbursed via bank transfer within <strong>24 to 72 business hours</strong>.
+                    </p>
+                  </div>
 
                   {/* Amount to Withdraw */}
                   <div>
@@ -879,16 +835,16 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                     disabled={!withdrawAmount || Number(withdrawAmount) < 50 || Number(withdrawAmount) > walletBalance}
                     className="w-full py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-indigo-500/20 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
                   >
-                    <ArrowUpRight className="w-4 h-4" />
+                    <Clock className="w-4 h-4 text-amber-300" />
                     <span>
                       {Number(withdrawAmount) > walletBalance 
                         ? 'Insufficient Balance' 
-                        : `Initiate Instant Payout (₹${Number(withdrawAmount || 0).toFixed(2)})`}
+                        : `Submit Withdrawal Request (24-72h) • ₹${Number(withdrawAmount || 0).toFixed(2)}`}
                     </span>
                   </button>
 
                   <p className="text-[10px] text-center text-slate-400">
-                    Instant IMPS Payout • Processed in accordance with campus lending policy
+                    RentAxe Secure Escrow • Manual administrative verification ensures student account safety
                   </p>
                 </form>
               )}

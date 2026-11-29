@@ -161,6 +161,17 @@ def verify_payment_view(request):
 
     # If user is authenticated, credit their wallet balance and record transaction
     if user and amount_rupees > 0:
+        tx_col = get_wallet_transactions_collection()
+        # Replay protection: ensure unique payment_id
+        existing_tx = tx_col.find_one({'payment_id': payment_id})
+        if existing_tx:
+            return JsonResponse({
+                'success': True,
+                'message': 'Payment already verified and credited to wallet.',
+                'order_id': order_id,
+                'payment_id': payment_id
+            }, status=200)
+
         users_col = get_users_collection()
         users_col.update_one(
             {'_id': user['_id']},
@@ -171,15 +182,20 @@ def verify_payment_view(request):
         )
         updated_user = users_col.find_one({'_id': user['_id']})
 
-        # Record in ledger
-        tx_col = get_wallet_transactions_collection()
+        # Record in ledger with full authentic gateway metadata
         tx_col.insert_one({
             'user_id': user['_id'],
+            'user_name': user.get('name', 'Student'),
+            'user_email': user.get('email', ''),
+            'college_id': user.get('college_id', ''),
+            'campus_name': user.get('campus_name', ''),
             'type': 'TOPUP',
             'amount': amount_rupees,
             'gateway': 'RAZORPAY',
             'order_id': order_id,
             'payment_id': payment_id,
+            'signature': signature,
+            'is_real_payment': True,
             'status': 'COMPLETED',
             'description': f"B-Money Wallet Top-up via Razorpay ({payment_id})",
             'balance_after': updated_user.get('wallet_balance', 0.0),

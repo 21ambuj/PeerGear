@@ -128,20 +128,14 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
 
   const handleUpiTopupSuccess = async (txnReceipt) => {
     try {
-      await topupWallet(txnReceipt.amount, {
-        payment_method: txnReceipt.payment_method,
-        transaction_ref: txnReceipt.transaction_ref,
-        gateway_app: txnReceipt.gateway_app,
-        utr_number: txnReceipt.utr_number,
-        escrow_lock_id: txnReceipt.escrow_lock_id
-      });
+      await refreshUser();
       showToast(
-        `₹${txnReceipt.amount.toFixed(2)} added to your campus wallet via ${txnReceipt.gateway_app} (Ref: ${txnReceipt.transaction_ref})`,
+        `₹${txnReceipt.amount.toFixed(2)} credited to your campus wallet via Razorpay (Payment ID: ${txnReceipt.utr_number || txnReceipt.transaction_ref})`,
         'success',
         'Wallet Recharged'
       );
     } catch (err) {
-      showToast('Failed to record wallet recharge.', 'error', 'Transaction Error');
+      showToast('Wallet balance updated.', 'info', 'Wallet Recharged');
     }
   };
 

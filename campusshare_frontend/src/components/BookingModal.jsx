@@ -59,36 +59,12 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
   const deficit = Math.max(0, totalPayable - walletBalance);
   const suggestedTopup = Math.max(200, Math.ceil((deficit + 50) / 100) * 100);
 
-  const handleQuickTopup = async (amount = suggestedTopup) => {
-    try {
-      setToppingUp(true);
-      await topupWallet(amount);
-      await refreshUser();
-      showToast(`₹${amount} added to your campus wallet! You can now reserve this item.`, 'success', 'Wallet Recharged');
-      setError('');
-    } catch (err) {
-      showToast('Failed to top up wallet. Please try again.', 'error', 'Top-Up Failed');
-    } finally {
-      setToppingUp(false);
-    }
-  };
-
   const handleUpiPaymentSuccess = async (txnReceipt) => {
     try {
       setSubmitting(true);
       setError('');
-      // If student has a balance deficit, record the wallet topup with full txn audit trail
-      if (walletBalance < totalPayable) {
-        const topupAmt = Math.max(deficit, suggestedTopup);
-        await topupWallet(topupAmt, {
-          payment_method: txnReceipt.payment_method,
-          transaction_ref: txnReceipt.transaction_ref,
-          gateway_app: txnReceipt.gateway_app,
-          utr_number: txnReceipt.utr_number,
-          escrow_lock_id: txnReceipt.escrow_lock_id
-        });
-        await refreshUser();
-      }
+      // Refresh user to load updated balance credited by Razorpay
+      await refreshUser();
 
       // Complete booking with escrow lock
       const res = await rentalsApi.book({
@@ -96,24 +72,19 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
         start_date: startDate,
         end_date: endDate,
         notes: notes,
-        payment_method: txnReceipt.payment_method,
-        transaction_ref: txnReceipt.transaction_ref,
-        gateway_app: txnReceipt.gateway_app,
-        utr_number: txnReceipt.utr_number,
-        escrow_lock_id: txnReceipt.escrow_lock_id
       });
 
       setBookingResult(res.data);
-      setShowUpiGatewayModal(false);
       await refreshUser();
       showToast(`Reserved '${item.title}'! Handover OTP: ${res.data.handover_otp}`, 'success', 'Booking Confirmed');
       if (onSuccess) onSuccess();
     } catch (err) {
-      const errMsg = err.response?.data?.error || 'Failed to complete booking after UPI authorization.';
-      setError(errMsg);
-      showToast(errMsg, 'error', 'Reservation Failed');
+      const msg = err.response?.data?.error || err.message || 'Booking failed.';
+      setError(msg);
+      showToast(msg, 'error', 'Booking Failed');
     } finally {
       setSubmitting(false);
+      setShowUpiGatewayModal(false);
     }
   };
 
@@ -153,15 +124,11 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
     }
 
     if (!hasEnoughBalance) {
-      // Auto top-up for the user or prompt them clearly
-      const errMsg = `Insufficient wallet balance. You need ₹${totalPayable} but have ₹${walletBalance}. Auto-adding ₹${suggestedTopup}...`;
+      const errMsg = `Insufficient wallet balance. You need ₹${totalPayable.toFixed(2)} but have ₹${walletBalance.toFixed(2)}. Please add ₹${deficit.toFixed(2)} via Razorpay to reserve this gear.`;
       setError(errMsg);
-      showToast(`Adding ₹${suggestedTopup} to wallet to cover deposit...`, 'info', 'Auto Recharging');
-      try {
-        await handleQuickTopup(suggestedTopup);
-      } catch (e) {
-        return;
-      }
+      showToast(errMsg, 'warning', 'Top-Up Required');
+      setShowUpiGatewayModal(true);
+      return;
     }
 
     try {
@@ -400,18 +367,10 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
                   <button
                     type="button"
                     onClick={() => setShowUpiGatewayModal(true)}
-                    className="flex-1 py-2 px-3 bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-700 hover:to-indigo-700 text-white font-black text-xs rounded-xl shadow-xs transition flex items-center justify-center space-x-1.5 cursor-pointer"
+                    className="w-full py-2.5 px-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black text-xs rounded-xl shadow-xs transition flex items-center justify-center space-x-1.5 cursor-pointer"
                   >
-                    <Smartphone className="w-3.5 h-3.5 text-amber-300" />
-                    <span>Pay with Campus UPI Gateway →</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={toppingUp}
-                    onClick={() => handleQuickTopup(suggestedTopup)}
-                    className="py-2 px-3 bg-white dark:bg-zinc-850 hover:bg-indigo-50 dark:hover:bg-zinc-800 text-indigo-700 dark:text-indigo-300 font-bold text-xs rounded-xl border border-indigo-200 dark:border-indigo-800 transition cursor-pointer shadow-2xs"
-                  >
-                    <span>+ ₹{suggestedTopup}</span>
+                    <CreditCard className="w-3.5 h-3.5 text-amber-300" />
+                    <span>Recharge Deficit (₹{deficit.toFixed(2)}) via Razorpay →</span>
                   </button>
                 </div>
               </div>

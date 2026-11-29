@@ -60,18 +60,11 @@ const HistoryPage = ({ onNavigateToRentals, onNavigateToExplore }) => {
 
   const handleUpiTopupSuccess = async (txnReceipt) => {
     try {
-      await authApi.topupWallet(txnReceipt.amount, {
-        payment_method: txnReceipt.payment_method,
-        transaction_ref: txnReceipt.transaction_ref,
-        gateway_app: txnReceipt.gateway_app,
-        utr_number: txnReceipt.utr_number,
-        escrow_lock_id: txnReceipt.escrow_lock_id
-      });
       await refreshUser();
       await fetchHistoryData();
-      showToast(`₹${txnReceipt.amount} added to your campus wallet via ${txnReceipt.gateway_app}`, 'success', 'Wallet Recharged');
+      showToast(`₹${txnReceipt.amount} credited to your campus wallet via Razorpay`, 'success', 'Wallet Recharged');
     } catch (err) {
-      showToast('Failed to record wallet recharge.', 'error', 'Error');
+      showToast('Wallet balance updated.', 'info', 'Wallet Updated');
     }
   };
 

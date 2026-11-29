@@ -195,48 +195,6 @@ const CampusPaymentModal = ({
     }
   };
 
-  const handleSimulatePayment = () => {
-    if (payableAmount <= 0) return;
-
-    setProcessing(true);
-    setProcessStep(1);
-
-    // Step 1: Connecting to UPI Switch
-    setTimeout(() => {
-      setProcessStep(2);
-    }, 450);
-
-    // Step 2: Escrow Authorization
-    setTimeout(() => {
-      setProcessStep(3);
-    }, 900);
-
-    // Step 3: Success & Receipt Generation
-    setTimeout(() => {
-      const activeApp = upiApps.find(a => a.id === selectedApp)?.name || 'Campus UPI';
-      const receipt = {
-        transaction_ref: `TXN_UPI_${Date.now().toString().slice(-8)}`,
-        utr_number: `43${Math.floor(1000000000 + Math.random() * 9000000000)}`,
-        escrow_lock_id: `ESC_${Math.random().toString(36).substring(2, 9).toUpperCase()}`,
-        amount: payableAmount,
-        payment_method: selectedMethod === 'UPI_QR' ? 'UPI_DYNAMIC_QR' : selectedMethod === 'CAMPUS_NETBANKING' ? 'CAMPUS_NETBANKING' : `UPI_${selectedApp}`,
-        gateway_app: selectedMethod === 'UPI_QR' ? 'Scan & Pay QR' : selectedMethod === 'CAMPUS_NETBANKING' ? banks.find(b => b.id === selectedBank)?.name : activeApp,
-        vpa_id: vpaId,
-        timestamp: new Date().toISOString(),
-        deposit_status: 'HELD_IN_ESCROW',
-        item_title: item?.title || (mode === 'TOPUP' ? 'Campus Escrow Wallet Top-Up' : 'Equipment Rental')
-      };
-
-      setTxnReceipt(receipt);
-      setProcessing(false);
-      setPaymentComplete(true);
-
-      if (onPaymentSuccess) {
-        onPaymentSuccess(receipt);
-      }
-    }, 1350);
-  };
-
   const copyToClipboard = (text, fieldName) => {
     navigator.clipboard.writeText(text);
     setCopiedField(fieldName);
@@ -618,7 +576,7 @@ const CampusPaymentModal = ({
                 </span>
               </div>
 
-              {/* Primary Action Buttons */}
+              {/* Primary Razorpay Action Button */}
               <button
                 type="button"
                 onClick={handleRazorpayCheckout}
@@ -631,20 +589,8 @@ const CampusPaymentModal = ({
                 </span>
               </button>
 
-              <button
-                type="button"
-                onClick={handleSimulatePayment}
-                disabled={payableAmount <= 0}
-                className="w-full py-2 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-slate-700 dark:text-zinc-300 rounded-xl font-bold text-xs transition cursor-pointer flex items-center justify-center space-x-1.5"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>
-                  Instant Sandbox Payment Bypass (₹{payableAmount.toFixed(2)})
-                </span>
-              </button>
-
               <p className="text-[10px] text-center text-slate-400">
-                RentAxe Sandbox Environment • Designed for Academic Evaluation & Viva Demonstration
+                RentAxe Campus Escrow Network • Secure Bank-Grade Payment Processing
               </p>
             </div>
           )}

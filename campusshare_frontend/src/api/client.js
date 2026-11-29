@@ -117,4 +117,11 @@ export const supportApi = {
   adminUpdateStatus: (ticketId, data) => api.post(`/support/admin/tickets/${ticketId}/status/`, data),
 };
 
+export const financeApi = {
+  getRealTransactions: (params) => api.get('/accounts/admin/transactions/real/', { params }),
+  getWithdrawals: (params) => api.get('/accounts/admin/withdrawals/', { params }),
+  disburseWithdrawal: (id, data) => api.post(`/accounts/admin/withdrawals/${id}/disburse/`, data),
+  rejectWithdrawal: (id, data) => api.post(`/accounts/admin/withdrawals/${id}/reject/`, data),
+};
+
 export default api;
