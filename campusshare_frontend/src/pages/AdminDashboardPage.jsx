@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { adminApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import DogLoader from '../components/DogLoader';
 import { 
   Users, 
   ShieldCheck, 
@@ -397,9 +398,11 @@ const AdminDashboardPage = () => {
             <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 text-xs">
               {loading ? (
                 <tr>
-                  <td colSpan="6" className="py-12 text-center text-slate-400 dark:text-zinc-500">
-                    <Loader2 className="w-6 h-6 animate-spin mx-auto text-indigo-600 dark:text-indigo-400 mb-2" />
-                    <span>Loading student records...</span>
+                  <td colSpan="6" className="py-8 text-center">
+                    <DogLoader 
+                      message="B-Money Security Dog inspecting student records..."
+                      subtext="Fetching student verification queue and college ID cards"
+                    />
                   </td>
                 </tr>
               ) : students.length === 0 ? (

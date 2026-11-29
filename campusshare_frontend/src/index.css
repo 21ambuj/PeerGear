@@ -428,3 +428,170 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ============================================================== */
+/* FUNNY DOG ANIMATED LOADER KEYFRAMES                            */
+/* ============================================================== */
+
+@keyframes dogJumpBounce {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1) rotate(0deg);
+  }
+  20% {
+    transform: translateY(4px) scale(1.15, 0.85) rotate(-2deg);
+  }
+  45% {
+    transform: translateY(-28px) scale(0.92, 1.15) rotate(4deg);
+  }
+  65% {
+    transform: translateY(-34px) scale(0.96, 1.08) rotate(-4deg);
+  }
+  80% {
+    transform: translateY(2px) scale(1.08, 0.92) rotate(1deg);
+  }
+}
+
+@keyframes dogTailWagFast {
+  0%, 100% {
+    transform: rotate(-24deg);
+  }
+  50% {
+    transform: rotate(26deg);
+  }
+}
+
+@keyframes dogOrbitBone {
+  0% {
+    transform: rotate(0deg) translateX(52px) rotate(0deg) scale(0.9);
+  }
+  50% {
+    transform: rotate(180deg) translateX(60px) rotate(-180deg) scale(1.2);
+  }
+  100% {
+    transform: rotate(360deg) translateX(52px) rotate(-360deg) scale(0.9);
+  }
+}
+
+@keyframes dogOrbitBall {
+  0% {
+    transform: rotate(180deg) translateX(52px) rotate(-180deg) scale(1.1);
+  }
+  50% {
+    transform: rotate(360deg) translateX(60px) rotate(-360deg) scale(0.85);
+  }
+  100% {
+    transform: rotate(540deg) translateX(52px) rotate(-540deg) scale(1.1);
+  }
+}
+
+@keyframes dogRunSprint {
+  0% {
+    transform: translateX(-48px) scaleX(1);
+  }
+  48% {
+    transform: translateX(48px) scaleX(1);
+  }
+  50% {
+    transform: translateX(48px) scaleX(-1);
+  }
+  98% {
+    transform: translateX(-48px) scaleX(-1);
+  }
+  100% {
+    transform: translateX(-48px) scaleX(1);
+  }
+}
+
+@keyframes pawStepPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(8px);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.25) translateY(-3px);
+  }
+  70%, 100% {
+    opacity: 0.35;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes barkBubbleFloat {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translateY(0) rotate(-10deg);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.1) translateY(-12px) rotate(5deg);
+  }
+  80% {
+    opacity: 0.9;
+    transform: scale(1) translateY(-32px) rotate(-5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.8) translateY(-46px) rotate(8deg);
+  }
+}
+
+@keyframes dogAuraPulse {
+  0%, 100% {
+    transform: scale(0.85);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.7;
+  }
+}
+
+.animate-dog-bounce {
+  animation: dogJumpBounce 0.85s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+}
+
+.animate-tail-wag {
+  animation: dogTailWagFast 0.22s ease-in-out infinite alternate;
+  transform-origin: bottom center;
+}
+
+.animate-orbit-bone {
+  animation: dogOrbitBone 2.4s linear infinite;
+}
+
+.animate-orbit-ball {
+  animation: dogOrbitBall 2.4s linear infinite;
+}
+
+.animate-dog-sprint {
+  animation: dogRunSprint 3.4s ease-in-out infinite;
+}
+
+.animate-paw-1 {
+  animation: pawStepPop 1.4s ease-out infinite;
+  animation-delay: 0s;
+}
+
+.animate-paw-2 {
+  animation: pawStepPop 1.4s ease-out infinite;
+  animation-delay: 0.35s;
+}
+
+.animate-paw-3 {
+  animation: pawStepPop 1.4s ease-out infinite;
+  animation-delay: 0.7s;
+}
+
+.animate-paw-4 {
+  animation: pawStepPop 1.4s ease-out infinite;
+  animation-delay: 1.05s;
+}
+
+.animate-bark-bubble {
+  animation: barkBubbleFloat 1.8s ease-out infinite;
+}
+
+.animate-dog-aura {
+  animation: dogAuraPulse 1.8s ease-in-out infinite;
+}

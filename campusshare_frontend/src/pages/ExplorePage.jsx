@@ -7,6 +7,7 @@ import ItemCard from '../components/ItemCard';
 import BookingModal from '../components/BookingModal';
 import EditItemModal from '../components/EditItemModal';
 import DeleteItemModal from '../components/DeleteItemModal';
+import DogLoader from '../components/DogLoader';
 import { 
   Search, 
   Sparkles, 
@@ -624,10 +625,12 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
 
           {/* Item Grid */}
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-80 bg-zinc-100 dark:bg-zinc-900 rounded-3xl animate-pulse"></div>
-              ))}
+            <div className="py-8">
+              <DogLoader 
+                message="Sniffing out verified campus inventory..."
+                subtext="Checking available scientific gear, drafters, cameras & cycles"
+                size="huge"
+              />
             </div>
           ) : items.length === 0 ? (
             /* Empty State */

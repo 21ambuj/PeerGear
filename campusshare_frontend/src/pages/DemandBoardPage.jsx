@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { dataCache } from '../utils/dataCache';
 import BookingModal from '../components/BookingModal';
+import DogLoader from '../components/DogLoader';
 import { 
   Bell, 
   Plus, 
@@ -242,11 +243,11 @@ const DemandBoardPage = ({ onFulfillRequest }) => {
       </div>
 
       {loading ? (
-        <div className="grid sm:grid-cols-2 gap-4">
-          {[1, 2].map((n) => (
-            <div key={n} className="h-40 bg-slate-100 dark:bg-zinc-800/60 rounded-3xl animate-pulse"></div>
-          ))}
-        </div>
+        <DogLoader 
+          message="Sniffing the campus demand board for requests..."
+          subtext="Finding what peer students are searching for right now"
+          size="huge"
+        />
       ) : requests.length === 0 ? (
         <div className="text-center py-16 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-8 shadow-xs">
           <Bell className="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-zinc-600" />

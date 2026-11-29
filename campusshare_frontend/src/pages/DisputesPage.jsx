@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { rentalsApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import DogLoader from '../components/DogLoader';
 import { 
   AlertTriangle, 
   ShieldCheck, 
@@ -104,11 +105,11 @@ const DisputesPage = () => {
 
       {/* Disputes List */}
       {loading ? (
-        <div className="space-y-4">
-          {[1, 2].map((n) => (
-            <div key={n} className="h-40 bg-slate-100 rounded-2xl animate-pulse"></div>
-          ))}
-        </div>
+        <DogLoader 
+          message="Good boy reviewing campus escrow cases..."
+          subtext="Checking dual-party handover logs and dispute resolutions"
+          size="huge"
+        />
       ) : disputes.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-3xl border border-slate-200 p-8">
           <ShieldCheck className="w-12 h-12 mx-auto mb-3 text-emerald-500" />

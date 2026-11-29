@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { analyticsApi } from '../api/client';
+import DogLoader from '../components/DogLoader';
 import { 
   BarChart3, 
   TrendingUp, 
@@ -62,10 +63,11 @@ const AnalyticsPage = () => {
       </div>
 
       {loading ? (
-        <div className="py-16 text-center text-slate-400">
-          <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2 text-indigo-600" />
-          <p className="text-xs">Loading live community data...</p>
-        </div>
+        <DogLoader 
+          message="Crunching campus sustainability & economic metrics..."
+          subtext="Calculating student savings and CO2 reduction with puppy energy"
+          size="huge"
+        />
       ) : (
         <div className="space-y-8">
           

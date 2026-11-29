@@ -5,6 +5,7 @@ import { dataCache } from '../utils/dataCache';
 import ConditionTrackerModal from '../components/ConditionTrackerModal';
 import PickupVerifyModal from '../components/PickupVerifyModal';
 import ReturnVerifyModal from '../components/ReturnVerifyModal';
+import DogLoader from '../components/DogLoader';
 import { 
   ClipboardList, 
   ShieldCheck, 
@@ -307,11 +308,11 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
       </div>
 
       {loading ? (
-        <div className="space-y-4">
-          {[1, 2].map((n) => (
-            <div key={n} className="h-40 bg-slate-100 dark:bg-zinc-900 rounded-2xl animate-pulse"></div>
-          ))}
-        </div>
+        <DogLoader 
+          message="Digging up your active rental contracts & escrow passes..."
+          subtext="Verifying OTP handover status and time-stamped audits"
+          size="huge"
+        />
       ) : rentals.length === 0 ? (
         <div className="text-center py-14 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-8 shadow-xs">
           <ClipboardList className="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-zinc-700" />

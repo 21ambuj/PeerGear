@@ -17,11 +17,14 @@ import MobileBottomNav from './components/MobileBottomNav';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import SnakeCursor from './components/SnakeCursor';
+import DogLoader from './components/DogLoader';
 import { Bell, ShieldCheck } from 'lucide-react';
 
 const AppContent = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('explore');
+  const [isPageTransitioning, setIsPageTransitioning] = useState(false);
+  const previousTabRef = useRef(activeTab);
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
   
   // Auth Modal State with Click Origin Tracking
@@ -40,6 +43,18 @@ const AppContent = () => {
       }
     }
   }, [user, activeTab]);
+
+  // Page Transition Animated Dog Loader
+  useEffect(() => {
+    if (previousTabRef.current !== activeTab) {
+      previousTabRef.current = activeTab;
+      setIsPageTransitioning(true);
+      const timer = setTimeout(() => {
+        setIsPageTransitioning(false);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     const handleGlobalClick = (e) => {
@@ -72,6 +87,15 @@ const AppContent = () => {
       
       {/* Organic Trailing Snake Cursor with Click Ripple */}
       <SnakeCursor />
+
+      {/* Full-Page Transition Funny Dog Loader */}
+      {isPageTransitioning && (
+        <DogLoader 
+          fullScreen={true} 
+          message="Switching campus portals..." 
+          subtext="Good boy fetching your destination page" 
+        />
+      )}
 
       {/* Navigation Bar */}
       <Navbar

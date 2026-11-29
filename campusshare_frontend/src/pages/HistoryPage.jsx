@@ -8,6 +8,7 @@ import PickupVerifyModal from '../components/PickupVerifyModal';
 import ReturnVerifyModal from '../components/ReturnVerifyModal';
 import CampusPaymentModal from '../components/CampusPaymentModal';
 import ManageMoneyModal from '../components/ManageMoneyModal';
+import DogLoader from '../components/DogLoader';
 import { 
   History, 
   Wallet, 
@@ -322,9 +323,11 @@ const HistoryPage = ({ onNavigateToRentals, onNavigateToExplore }) => {
           </div>
 
           {loading ? (
-            <div className="space-y-4">
-              {[1, 2].map(n => <div key={n} className="h-36 bg-slate-100 dark:bg-zinc-800/60 rounded-3xl animate-pulse"></div>)}
-            </div>
+            <DogLoader 
+              message="Fetching your student gear rental history..."
+              subtext="Pulling timestamped escrow and return logs"
+              size="huge"
+            />
           ) : displayedRented.length === 0 ? (
             <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-12 text-center shadow-xs">
               <ShoppingBag className="w-12 h-12 text-slate-300 dark:text-zinc-600 mx-auto mb-3" />
