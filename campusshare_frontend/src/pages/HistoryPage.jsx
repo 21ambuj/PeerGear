@@ -6,7 +6,6 @@ import ConditionTrackerModal from '../components/ConditionTrackerModal';
 import QrHandoverModal from '../components/QrHandoverModal';
 import PickupVerifyModal from '../components/PickupVerifyModal';
 import ReturnVerifyModal from '../components/ReturnVerifyModal';
-import CampusPaymentModal from '../components/CampusPaymentModal';
 import ManageMoneyModal from '../components/ManageMoneyModal';
 import DogLoader from '../components/DogLoader';
 import { 
@@ -54,19 +53,8 @@ const HistoryPage = ({ onNavigateToRentals, onNavigateToExplore }) => {
   const [selectedRentalForQr, setSelectedRentalForQr] = useState(null);
   const [pickupModalRental, setPickupModalRental] = useState(null);
   const [returnModalRental, setReturnModalRental] = useState(null);
-  const [showUpiModal, setShowUpiModal] = useState(false);
   const [showManageMoneyModal, setShowManageMoneyModal] = useState(false);
   const [manageMoneyInitialView, setManageMoneyInitialView] = useState('CHOICE');
-
-  const handleUpiTopupSuccess = async (txnReceipt) => {
-    try {
-      await refreshUser();
-      await fetchHistoryData();
-      showToast(`₹${txnReceipt.amount} credited to your campus wallet via Razorpay`, 'success', 'Wallet Recharged');
-    } catch (err) {
-      showToast('Wallet balance updated.', 'info', 'Wallet Updated');
-    }
-  };
 
   useEffect(() => {
     fetchHistoryData();
@@ -770,15 +758,6 @@ const HistoryPage = ({ onNavigateToRentals, onNavigateToExplore }) => {
           fetchHistoryData();
           refreshUser();
         }}
-      />
-
-      {/* Campus UPI Sandbox Top-Up Modal */}
-      <CampusPaymentModal
-        isOpen={showUpiModal}
-        onClose={() => setShowUpiModal(false)}
-        mode="TOPUP"
-        amount={500}
-        onPaymentSuccess={handleUpiTopupSuccess}
       />
 
     </div>

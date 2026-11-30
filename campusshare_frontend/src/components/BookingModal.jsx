@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { rentalsApi } from '../api/client';
+import { rentalsApi, razorpayApi } from '../api/client';
 import { dataCache } from '../utils/dataCache';
 import { 
   X, 
@@ -17,15 +17,14 @@ import {
   QrCode,
   Smartphone,
   Sparkles,
-  PlusCircle,
   Upload,
-  Clock,
-  CreditCard
+  CreditCard,
+  Check,
+  ArrowRight
 } from 'lucide-react';
-import CampusPaymentModal from './CampusPaymentModal';
 
 const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
-  const { user, refreshUser, topupWallet } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { showToast } = useToast();
   
   // Default to today and tomorrow
@@ -37,9 +36,11 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
   const [startDate, setStartDate] = useState(todayStr);
   const [endDate, setEndDate] = useState(tomorrowStr);
   const [notes, setNotes] = useState('');
+  
+  // User payment choice: 'AUTO_DEDUCT' (auto-apply max wallet balance, remainder via Razorpay)
+  // or 'FULL_DIRECT' (pay 100% directly via Razorpay, keep wallet balance untouched)
+  const [paymentOption, setPaymentOption] = useState('AUTO_DEDUCT');
   const [submitting, setSubmitting] = useState(false);
-  const [toppingUp, setToppingUp] = useState(false);
-  const [showUpiGatewayModal, setShowUpiGatewayModal] = useState(false);
   const [error, setError] = useState('');
   const [bookingResult, setBookingResult] = useState(null);
 
@@ -55,48 +56,17 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
   const totalPayable = rentalFee + securityDeposit;
 
   const walletBalance = Number(user?.wallet_balance || 0);
-  const hasEnoughBalance = walletBalance >= totalPayable;
   const isOwner = user && String(item.owner_id || item.owner_info?.id) === String(user._id);
 
-  const deficit = Math.max(0, totalPayable - walletBalance);
-  const suggestedTopup = Math.max(200, Math.ceil((deficit + 50) / 100) * 100);
+  // Auto-maximize available wallet balance contribution when 'AUTO_DEDUCT' is selected
+  const maxWalletDeductible = Math.min(walletBalance, totalPayable);
+  const walletDeduction = (paymentOption === 'AUTO_DEDUCT' && walletBalance > 0)
+    ? maxWalletDeductible 
+    : 0;
+  const gatewayAmountDue = Math.max(0, totalPayable - walletDeduction);
 
-  const handleUpiPaymentSuccess = async (txnReceipt) => {
-    try {
-      setSubmitting(true);
-      setError('');
-      // Refresh user to load updated balance credited by Razorpay
-      await refreshUser();
-
-      // Complete booking with escrow lock
-      const res = await rentalsApi.book({
-        item_id: item._id,
-        start_date: startDate,
-        end_date: endDate,
-        notes: notes,
-      });
-
-      setBookingResult(res.data);
-      dataCache.invalidate('items_');
-      dataCache.invalidate('my_rentals_');
-      dataCache.invalidate('recs_');
-      window.dispatchEvent(new Event('campusshare-rental-updated'));
-      window.dispatchEvent(new Event('campusshare-item-created'));
-      await refreshUser();
-      showToast(`Reserved '${item.title}'! Handover OTP: ${res.data.handover_otp}`, 'success', 'Booking Confirmed');
-      if (onSuccess) onSuccess();
-    } catch (err) {
-      const msg = err.response?.data?.error || err.message || 'Booking failed.';
-      setError(msg);
-      showToast(msg, 'error', 'Booking Failed');
-    } finally {
-      setSubmitting(false);
-      setShowUpiGatewayModal(false);
-    }
-  };
-
-  const handleBooking = async (e) => {
-    e.preventDefault();
+  const handleProceedCheckout = async (e) => {
+    if (e) e.preventDefault();
     setError('');
 
     if (user?.is_blocked) {
@@ -130,38 +100,159 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
       return;
     }
 
-    if (!hasEnoughBalance) {
-      const errMsg = `Insufficient wallet balance. You need ₹${totalPayable.toFixed(2)} but have ₹${walletBalance.toFixed(2)}. Please add ₹${deficit.toFixed(2)} via Razorpay to reserve this gear.`;
-      setError(errMsg);
-      showToast(errMsg, 'warning', 'Top-Up Required');
-      setShowUpiGatewayModal(true);
+    // SCENARIO 1: 100% Covered by Wallet (gatewayAmountDue === 0)
+    if (gatewayAmountDue === 0) {
+      try {
+        setSubmitting(true);
+        const res = await rentalsApi.book({
+          item_id: item._id,
+          start_date: startDate,
+          end_date: endDate,
+          notes: notes,
+          payment_method: 'CAMPUS_WALLET',
+          gateway_app: 'Campus Wallet',
+          wallet_deducted: walletDeduction,
+          gateway_amount: 0,
+          transaction_ref: `CW_RENT_${Date.now()}`
+        });
+
+        setBookingResult(res.data);
+        dataCache.invalidate('items_');
+        dataCache.invalidate('my_rentals_');
+        dataCache.invalidate('recs_');
+        window.dispatchEvent(new Event('campusshare-rental-updated'));
+        window.dispatchEvent(new Event('campusshare-wallet-updated'));
+        window.dispatchEvent(new Event('campusshare-item-created'));
+        await refreshUser();
+        showToast(`Reserved '${item.title}'! Handover OTP: ${res.data.handover_otp}`, 'success', 'Booking Confirmed');
+        if (onSuccess) onSuccess();
+      } catch (err) {
+        const msg = err.response?.data?.error || err.message || 'Failed to complete booking with wallet.';
+        setError(msg);
+        showToast(msg, 'error', 'Reservation Failed');
+      } finally {
+        setSubmitting(false);
+      }
       return;
     }
 
+    // SCENARIO 2: Real Razorpay Gateway Checkout for remainder or full amount
+    if (typeof window.Razorpay === 'undefined') {
+      const errMsg = 'Razorpay Checkout SDK is still loading. Please check your internet connection or reload.';
+      setError(errMsg);
+      showToast(errMsg, 'error', 'SDK Loading');
+      return;
+    }
+
+    setSubmitting(true);
     try {
-      setSubmitting(true);
-      const res = await rentalsApi.book({
-        item_id: item._id,
-        start_date: startDate,
-        end_date: endDate,
-        notes: notes,
+      // 1. Create order on backend (amount in paise)
+      const amountPaise = Math.round(gatewayAmountDue * 100);
+      const orderRes = await razorpayApi.createOrder({
+        amount: amountPaise,
+        currency: 'INR',
+        receipt: `rcpt_rent_${Date.now()}`,
+        notes: {
+          purpose: 'RENTAL_ESCROW',
+          item_id: String(item._id || item.id),
+          item_title: item.title,
+          rental_days: rentalDays,
+          wallet_deducted: walletDeduction,
+          gateway_due: gatewayAmountDue,
+          payment_option: paymentOption
+        }
       });
 
-      setBookingResult(res.data);
-      dataCache.invalidate('items_');
-      dataCache.invalidate('my_rentals_');
-      dataCache.invalidate('recs_');
-      window.dispatchEvent(new Event('campusshare-rental-updated'));
-      window.dispatchEvent(new Event('campusshare-item-created'));
-      await refreshUser();
-      showToast(`Reserved '${item.title}'! Handover OTP: ${res.data.handover_otp}`, 'success', 'Booking Confirmed');
-      if (onSuccess) onSuccess();
+      const { order_id, key_id, amount, currency } = orderRes.data;
+
+      // 2. Open official Razorpay modal
+      const options = {
+        key: key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || '',
+        amount: amount,
+        currency: currency || 'INR',
+        name: 'RentAxe Campus',
+        description: `Rental & Escrow for ${item.title}`,
+        image: 'https://images.unsplash.com/photo-1594980596870-8aa52a78d8cd?w=200&auto=format&fit=crop&q=80',
+        order_id: order_id,
+        handler: async function (response) {
+          try {
+            // A. Verify mathematical cryptographic signature on backend
+            const verifyRes = await razorpayApi.verifyPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              amount: amount
+            });
+
+            if (!verifyRes.data.success) {
+              throw new Error(verifyRes.data.error || 'Payment signature verification failed.');
+            }
+
+            // B. Execute rental booking with escrow lock & handover OTP
+            const paymentMethod = walletDeduction > 0 ? 'RAZORPAY_WALLET_HYBRID' : 'RAZORPAY_GATEWAY';
+            const bookRes = await rentalsApi.book({
+              item_id: item._id,
+              start_date: startDate,
+              end_date: endDate,
+              notes: notes,
+              payment_method: paymentMethod,
+              transaction_ref: response.razorpay_order_id,
+              gateway_app: 'Razorpay Gateway',
+              utr_number: response.razorpay_payment_id,
+              escrow_lock_id: response.razorpay_order_id,
+              wallet_deducted: walletDeduction,
+              gateway_amount: gatewayAmountDue,
+            });
+
+            // C. Refresh reactive caches & trigger notification events
+            setBookingResult(bookRes.data);
+            dataCache.invalidate('items_');
+            dataCache.invalidate('my_rentals_');
+            dataCache.invalidate('recs_');
+            window.dispatchEvent(new Event('campusshare-rental-updated'));
+            window.dispatchEvent(new Event('campusshare-wallet-updated'));
+            window.dispatchEvent(new Event('campusshare-item-created'));
+            await refreshUser();
+            showToast(`Reserved '${item.title}'! Handover OTP: ${bookRes.data.handover_otp}`, 'success', 'Booking Confirmed');
+            if (onSuccess) onSuccess();
+          } catch (err) {
+            const msg = err.response?.data?.error || err.message || 'Booking confirmation failed after payment.';
+            setError(msg);
+            showToast(msg, 'error', 'Checkout Error');
+          } finally {
+            setSubmitting(false);
+          }
+        },
+        prefill: {
+          name: user?.name || 'Campus Student',
+          email: user?.email || '',
+          contact: user?.phone || ''
+        },
+        theme: {
+          color: '#4f46e5'
+        },
+        modal: {
+          ondismiss: function () {
+            setSubmitting(false);
+            showToast('Razorpay payment cancelled. No funds were debited.', 'info', 'Payment Cancelled');
+          }
+        }
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', function (failRes) {
+        setSubmitting(false);
+        const msg = failRes.error?.description || 'Payment failed. Please try a different payment method.';
+        setError(msg);
+        showToast(msg, 'error', 'Payment Failed');
+      });
+      rzp.open();
+
     } catch (err) {
-      const errMsg = err.response?.data?.error || 'Failed to complete booking.';
-      setError(errMsg);
-      showToast(errMsg, 'error', 'Reservation Failed');
-    } finally {
       setSubmitting(false);
+      const msg = err.response?.data?.error || err.message || 'Failed to initiate Razorpay checkout.';
+      setError(msg);
+      showToast(msg, 'error', 'Gateway Error');
     }
   };
 
@@ -229,7 +320,7 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
             </div>
             <h3 className="text-xl font-black text-slate-900 dark:text-zinc-100 mb-1">Booking Confirmed!</h3>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mb-4">
-              Security deposit of <strong className="text-slate-800 dark:text-zinc-200 font-bold">₹{securityDeposit}</strong> held securely in 100% refundable escrow.
+              Security deposit of <strong className="text-slate-800 dark:text-zinc-200 font-bold">₹{securityDeposit.toFixed(2)}</strong> held securely in 100% refundable escrow.
             </p>
 
             {/* Dynamic QR Handover Pass Box */}
@@ -279,7 +370,7 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
           </div>
         ) : (
           /* Booking Form */
-          <form onSubmit={handleBooking} className="p-4 sm:p-6 overflow-y-auto no-scrollbar">
+          <form onSubmit={handleProceedCheckout} className="p-4 sm:p-6 overflow-y-auto no-scrollbar">
             {error && (
               <div className="mb-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-4 py-3 rounded-xl text-xs flex items-start space-x-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -329,8 +420,8 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
               />
             </div>
 
-            {/* Escrow Fee Breakdown Card */}
-            <div className="bg-slate-50 dark:bg-zinc-900/90 rounded-2xl p-4 border border-slate-200 dark:border-zinc-800 mb-5 text-xs">
+            {/* Fee Breakdown Card */}
+            <div className="bg-slate-50 dark:bg-zinc-900/90 rounded-2xl p-4 border border-slate-200 dark:border-zinc-800 mb-4 text-xs">
               <div className="flex justify-between py-1 text-slate-600 dark:text-zinc-400">
                 <span>Rental Duration:</span>
                 <span className="font-semibold text-slate-900 dark:text-zinc-100">{rentalDays} {rentalDays === 1 ? 'day' : 'days'}</span>
@@ -348,45 +439,134 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
               </div>
 
               <div className="border-t border-slate-200 dark:border-zinc-800 my-2 pt-2 flex justify-between items-baseline font-bold">
-                <span className="text-slate-900 dark:text-zinc-100 text-sm">Total Payable Now:</span>
-                <span className="text-indigo-600 dark:text-indigo-400 text-lg">₹{totalPayable.toFixed(2)}</span>
-              </div>
-
-              <div className="flex justify-between items-center pt-1 text-[11px] text-slate-500 dark:text-zinc-400">
-                <span>Your Wallet Balance:</span>
-                <span className={hasEnoughBalance ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-rose-600 dark:text-rose-400 font-bold'}>
-                  ₹{walletBalance.toFixed(2)}
-                </span>
+                <span className="text-slate-900 dark:text-zinc-100 text-sm">Total Rental &amp; Deposit:</span>
+                <span className="text-slate-900 dark:text-zinc-100 text-base font-extrabold">₹{totalPayable.toFixed(2)}</span>
               </div>
             </div>
 
-            {/* Quick 1-Click Top-Up Assistance if low balance */}
-            {!hasEnoughBalance && (
-              <div className="mb-4 p-3.5 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/60 rounded-2xl">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center space-x-1.5">
-                    <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                    <span>Wallet Deposit Top-Up Needed</span>
+            {/* Payment Choice Selector: Auto-Deduction vs Direct Full Payment */}
+            {walletBalance > 0 ? (
+              <div className="mb-4">
+                <label className="block text-xs font-bold text-slate-800 dark:text-zinc-200 mb-2 flex items-center justify-between">
+                  <span>Select Payment Method</span>
+                  <span className="text-[11px] font-normal text-slate-500 dark:text-zinc-400">
+                    Campus Wallet: <strong className="font-bold text-indigo-600 dark:text-indigo-400">₹{walletBalance.toFixed(2)}</strong>
                   </span>
-                  <span className="text-[10px] font-black text-amber-800 dark:text-amber-200 bg-amber-200/70 dark:bg-amber-900/60 px-2 py-0.5 rounded-full">
-                    Short by ₹{deficit.toFixed(0)}
-                  </span>
-                </div>
-                <p className="text-[11px] text-amber-700 dark:text-amber-300 leading-relaxed mb-3">
-                  This rental requires a 100% refundable security deposit of ₹{securityDeposit}. Add funds or checkout directly via Campus UPI:
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowUpiGatewayModal(true)}
-                    className="w-full py-2.5 px-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black text-xs rounded-xl shadow-xs transition flex items-center justify-center space-x-1.5 cursor-pointer"
+                </label>
+
+                <div className="space-y-2.5">
+                  {/* Option 1: Auto-Deduction */}
+                  <div
+                    onClick={() => setPaymentOption('AUTO_DEDUCT')}
+                    className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start space-x-3 ${
+                      paymentOption === 'AUTO_DEDUCT'
+                        ? 'border-indigo-600 dark:border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 shadow-xs'
+                        : 'border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900/60'
+                    }`}
                   >
-                    <CreditCard className="w-3.5 h-3.5 text-amber-300" />
-                    <span>Recharge Deficit (₹{deficit.toFixed(2)}) via Razorpay →</span>
-                  </button>
+                    <div className="pt-0.5">
+                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                        paymentOption === 'AUTO_DEDUCT'
+                          ? 'border-indigo-600 bg-indigo-600 text-white'
+                          : 'border-slate-300 dark:border-zinc-600'
+                      }`}>
+                        {paymentOption === 'AUTO_DEDUCT' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                      </div>
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-0.5">
+                        <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 flex items-center space-x-1.5">
+                          <Wallet className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                          <span>Smart Auto-Deduction (Recommended)</span>
+                        </span>
+                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
+                          Auto-Apply
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                        {maxWalletDeductible >= totalPayable ? (
+                          <>Auto-deduct 100% (<strong className="text-emerald-600 dark:text-emerald-400 font-bold">₹{totalPayable.toFixed(2)}</strong>) directly from wallet. Zero extra gateway payment needed.</>
+                        ) : (
+                          <>Auto-deduct maximum available <strong className="text-emerald-600 dark:text-emerald-400 font-bold">₹{maxWalletDeductible.toFixed(2)}</strong> from wallet. Pay remaining <strong className="text-indigo-600 dark:text-indigo-400 font-bold">₹{(totalPayable - maxWalletDeductible).toFixed(2)}</strong> via Razorpay.</>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Option 2: Full Direct Payment via Razorpay */}
+                  <div
+                    onClick={() => setPaymentOption('FULL_DIRECT')}
+                    className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start space-x-3 ${
+                      paymentOption === 'FULL_DIRECT'
+                        ? 'border-indigo-600 dark:border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 shadow-xs'
+                        : 'border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900/60'
+                    }`}
+                  >
+                    <div className="pt-0.5">
+                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                        paymentOption === 'FULL_DIRECT'
+                          ? 'border-indigo-600 bg-indigo-600 text-white'
+                          : 'border-slate-300 dark:border-zinc-600'
+                      }`}>
+                        {paymentOption === 'FULL_DIRECT' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                      </div>
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-0.5">
+                        <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 flex items-center space-x-1.5">
+                          <CreditCard className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                          <span>Direct Full Payment via Razorpay</span>
+                        </span>
+                        <span className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400">
+                          Keep Wallet
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                        Pay full <strong className="text-slate-800 dark:text-zinc-200 font-bold">₹{totalPayable.toFixed(2)}</strong> directly via Razorpay (UPI, GPay, Cards, NetBanking). Leaves your current <strong className="font-semibold text-slate-700 dark:text-zinc-300">₹{walletBalance.toFixed(2)}</strong> balance intact.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
+            ) : (
+              /* When wallet balance is 0 */
+              <div className="mb-4 p-3 bg-slate-50 dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 text-xs text-slate-600 dark:text-zinc-400 flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <CreditCard className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                  <span>Direct full payment of <strong>₹{totalPayable.toFixed(2)}</strong> via Razorpay</span>
+                </div>
+                <span className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 bg-slate-200/80 dark:bg-zinc-800 px-2 py-0.5 rounded-full">
+                  Wallet: ₹0.00
+                </span>
+              </div>
             )}
+
+            {/* Net Due Summary Card */}
+            <div className="bg-slate-50 dark:bg-zinc-900/90 rounded-2xl p-4 border border-slate-200 dark:border-zinc-800 mb-4 text-xs space-y-1.5">
+              <div className="flex justify-between text-slate-600 dark:text-zinc-400">
+                <span>Total Rental + Security Deposit:</span>
+                <span className="font-semibold text-slate-900 dark:text-zinc-100">₹{totalPayable.toFixed(2)}</span>
+              </div>
+
+              {walletDeduction > 0 && (
+                <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-medium">
+                  <span className="flex items-center space-x-1">
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Deducted from Campus Wallet:</span>
+                  </span>
+                  <span className="font-mono font-bold">-₹{walletDeduction.toFixed(2)}</span>
+                </div>
+              )}
+
+              <div className="border-t border-slate-200 dark:border-zinc-800 my-1 pt-2 flex justify-between items-baseline font-bold">
+                <span className="text-slate-900 dark:text-zinc-100 text-sm">
+                  {gatewayAmountDue > 0 ? 'Net Payable via Razorpay:' : 'Net Amount Due:'}
+                </span>
+                <span className={gatewayAmountDue > 0 ? "text-indigo-600 dark:text-indigo-400 text-lg" : "text-emerald-600 dark:text-emerald-400 text-lg"}>
+                  {gatewayAmountDue > 0 ? `₹${gatewayAmountDue.toFixed(2)}` : '₹0.00 (Wallet Paid)'}
+                </span>
+              </div>
+            </div>
 
             {/* Account Suspended Notice */}
             {user?.is_blocked && (
@@ -435,56 +615,50 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
               </div>
             )}
 
-            {/* Submit Actions Grid */}
+            {/* Submit Action Buttons */}
             <div className="space-y-2.5">
-              {/* Primary UPI Checkout Button */}
-              <button
-                type="button"
-                disabled={submitting || user?.is_blocked || (user?.role !== 'ADMIN' && user?.id_card_status !== 'VERIFIED')}
-                onClick={() => setShowUpiGatewayModal(true)}
-                className="w-full py-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-md shadow-emerald-500/20 transition-all cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Smartphone className="w-4 h-4 text-amber-300" />
-                <span>Pay via Campus UPI Sandbox (₹{totalPayable.toFixed(2)})</span>
-              </button>
-
-              {/* Wallet Direct Booking Button */}
-              {hasEnoughBalance && (
+              {gatewayAmountDue > 0 ? (
+                /* Primary Razorpay Checkout Button */
                 <button
                   type="submit"
                   disabled={submitting || user?.is_blocked || (user?.role !== 'ADMIN' && user?.id_card_status !== 'VERIFIED')}
-                  className="w-full py-2.5 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-750 text-slate-800 dark:text-zinc-200 rounded-xl font-bold text-xs transition flex items-center justify-center space-x-2 border border-slate-200 dark:border-zinc-700 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 hover:from-indigo-500 hover:to-purple-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-md shadow-indigo-500/20 transition-all cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Wallet className="w-3.5 h-3.5 text-slate-600 dark:text-zinc-400" />
+                  <CreditCard className="w-4 h-4 text-amber-300" />
                   <span>
-                    {submitting ? 'Confirming with Escrow...' : `Debit from Campus Wallet (₹${totalPayable.toFixed(2)})`}
+                    {submitting 
+                      ? 'Processing Razorpay Checkout...' 
+                      : (walletDeduction > 0 
+                          ? `Pay Remaining ₹${gatewayAmountDue.toFixed(2)} via Razorpay & Confirm` 
+                          : `Pay Full ₹${totalPayable.toFixed(2)} via Razorpay & Confirm`
+                        )
+                    }
+                  </span>
+                </button>
+              ) : (
+                /* 100% Wallet Direct Confirmation Button */
+                <button
+                  type="submit"
+                  disabled={submitting || user?.is_blocked || (user?.role !== 'ADMIN' && user?.id_card_status !== 'VERIFIED')}
+                  className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-md shadow-emerald-500/20 transition-all cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Wallet className="w-4 h-4 text-emerald-200" />
+                  <span>
+                    {submitting 
+                      ? 'Confirming with Escrow...' 
+                      : `Confirm & Pay Full ₹${totalPayable.toFixed(2)} from Campus Wallet`
+                    }
                   </span>
                 </button>
               )}
             </div>
 
-            <p className="text-[10px] text-center text-slate-400 dark:text-zinc-500 mt-2">
-              100% of the ₹{securityDeposit} deposit is instantly refunded upon returning the item in agreed condition.
+            <p className="text-[10px] text-center text-slate-400 dark:text-zinc-500 mt-2.5">
+              100% of the ₹{securityDeposit.toFixed(2)} security deposit is held in escrow and instantly refunded upon returning the item in agreed condition.
             </p>
           </form>
         )}
       </div>
-
-      {/* Campus UPI Sandbox Gateway Modal */}
-      <CampusPaymentModal
-        isOpen={showUpiGatewayModal}
-        onClose={() => setShowUpiGatewayModal(false)}
-        item={item}
-        amount={totalPayable}
-        rentalDetails={{
-          rentalDays,
-          rentalFee,
-          securityDeposit,
-          totalPayable
-        }}
-        mode="CHECKOUT"
-        onPaymentSuccess={handleUpiPaymentSuccess}
-      />
     </div>
   );
 };

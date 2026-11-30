@@ -120,6 +120,9 @@ def create_rental_booking(request):
     gateway_app = str(data.get("gateway_app") or data.get("upi_app") or "Campus Wallet")
     utr_number = str(data.get("utr_number") or f"43{random.randint(1000000000, 9999999999)}")
     escrow_lock_id = str(data.get("escrow_lock_id") or f"ESC_{secrets.token_hex(4).upper()}")
+    wallet_deducted = safe_float(data.get("wallet_deducted", 0.0))
+    gateway_amount = safe_float(data.get("gateway_amount", 0.0))
+    is_real = bool("RAZORPAY" in payment_method or "pay_" in utr_number or "order_" in transaction_ref)
 
     # Deduct total_payable from renter wallet
     users_col.update_one({"_id": user["_id"]}, {"$inc": {"wallet_balance": -total_payable}})
@@ -143,6 +146,9 @@ def create_rental_booking(request):
         "gateway_app": gateway_app,
         "utr_number": utr_number,
         "escrow_lock_id": escrow_lock_id,
+        "wallet_deducted": wallet_deducted,
+        "gateway_amount": gateway_amount,
+        "is_real_payment": is_real,
         "status": "BOOKED",
         "deposit_status": "HELD",
         "handover_otp": handover_otp,
@@ -185,6 +191,10 @@ def create_rental_booking(request):
     try:
         get_wallet_transactions_collection().insert_one({
             "user_id": user["_id"],
+            "user_name": user.get("name", "Student"),
+            "user_email": user.get("email", ""),
+            "college_id": user.get("college_id", ""),
+            "campus_name": user.get("campus_name", ""),
             "rental_id": new_rental["_id"],
             "type": "RENTAL_DEBIT",
             "amount": -total_payable,
@@ -196,6 +206,12 @@ def create_rental_booking(request):
             "gateway_app": gateway_app,
             "utr_number": utr_number,
             "escrow_lock_id": escrow_lock_id,
+            "order_id": transaction_ref,
+            "payment_id": utr_number,
+            "gateway": "RAZORPAY" if is_real else "CAMPUS_WALLET",
+            "is_real_payment": is_real,
+            "wallet_deducted": wallet_deducted,
+            "gateway_amount": gateway_amount,
             "description": f"Reserved '{item.get('title')}' (Fee: ₹{rental_fee} + Deposit: ₹{security_deposit}) via {gateway_app}",
             "status": "COMPLETED",
             "created_at": datetime.now(timezone.utc)

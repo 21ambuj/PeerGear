@@ -35,7 +35,6 @@ import {
   Building2,
   Headphones
 } from 'lucide-react';
-import CampusPaymentModal from './CampusPaymentModal';
 import ManageMoneyModal from './ManageMoneyModal';
 import { useTheme } from '../context/ThemeContext';
 
@@ -45,11 +44,9 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
   const { theme, isDark, toggleTheme } = useTheme();
 
   const [showProfileMenu, setShowProfileMenu] = useState(false);
-  const [showWalletModal, setShowWalletModal] = useState(false);
   const [showManageMoneyModal, setShowManageMoneyModal] = useState(false);
   const [moneyModalInitialView, setMoneyModalInitialView] = useState('CHOICE');
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-  const [topupAmount, setTopupAmount] = useState('500');
   const [userListings, setUserListings] = useState([]);
   const [loadingListings, setLoadingListings] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -123,19 +120,6 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
     setShowProfileMenu(nextState);
     if (nextState && user) {
       fetchUserListings();
-    }
-  };
-
-  const handleUpiTopupSuccess = async (txnReceipt) => {
-    try {
-      await refreshUser();
-      showToast(
-        `₹${txnReceipt.amount.toFixed(2)} credited to your campus wallet via Razorpay (Payment ID: ${txnReceipt.utr_number || txnReceipt.transaction_ref})`,
-        'success',
-        'Wallet Recharged'
-      );
-    } catch (err) {
-      showToast('Wallet balance updated.', 'info', 'Wallet Recharged');
     }
   };
 
@@ -914,15 +898,6 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
         isOpen={showManageMoneyModal}
         onClose={() => setShowManageMoneyModal(false)}
         initialView={moneyModalInitialView}
-      />
-
-      {/* Campus Escrow UPI Gateway Modal */}
-      <CampusPaymentModal
-        isOpen={showWalletModal}
-        onClose={() => setShowWalletModal(false)}
-        mode="TOPUP"
-        amount={Number(topupAmount) || 500}
-        onPaymentSuccess={handleUpiTopupSuccess}
       />
 
       {/* Logout Confirmation Animated Modal */}
