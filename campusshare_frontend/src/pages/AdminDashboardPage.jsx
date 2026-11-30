@@ -237,28 +237,20 @@ const AdminDashboardPage = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-in fade-in duration-200">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5 animate-in fade-in duration-200">
       
-      {/* Top Banner & Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      {/* Sleek Compact Header Bar */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <div className="inline-flex items-center space-x-2 bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 px-3 py-1 rounded-full text-xs font-semibold mb-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Campus Security &amp; Moderation Console</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            Student Identity &amp; Account Moderation
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-zinc-100 flex items-center space-x-2">
+            <ShieldCheck className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+            <span>Admin Console</span>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
-            Review uploaded Student ID cards (photo or PDF), verify university credentials, and manage account suspensions with zero credential leakage.
-          </p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-md border border-white/10 px-4 py-3 rounded-2xl text-right">
-          <p className="text-[11px] text-slate-300 uppercase tracking-wider font-bold">Logged In Administrator</p>
-          <p className="text-sm font-black text-white">{user?.name || 'Prof. D. Sen'}</p>
-          <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2 py-0.5 rounded-md inline-block mt-1">
-            System Admin Clearance
+        <div className="flex items-center space-x-2">
+          <span className="text-xs font-semibold text-slate-600 dark:text-zinc-300 bg-slate-100 dark:bg-zinc-850 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-zinc-700/60">
+            {user?.name || 'Administrator'}
           </span>
         </div>
       </div>
@@ -268,14 +260,14 @@ const AdminDashboardPage = () => {
         <button
           type="button"
           onClick={() => setAdminActiveTab('STUDENT_MODERATION')}
-          className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition cursor-pointer ${
+          className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             adminActiveTab === 'STUDENT_MODERATION'
-              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+              ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
               : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
-          <span>Student ID Moderation & Directory</span>
+          <span>Student Moderation</span>
           {metrics.pending_verifications > 0 && (
             <span className="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 text-[10px] font-black">
               {metrics.pending_verifications}
@@ -286,33 +278,27 @@ const AdminDashboardPage = () => {
         <button
           type="button"
           onClick={() => setAdminActiveTab('SUPPORT_DESK')}
-          className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition cursor-pointer ${
+          className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             adminActiveTab === 'SUPPORT_DESK'
-              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+              ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
               : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
           }`}
         >
           <Headphones className="w-4 h-4" />
-          <span>Campus Support &amp; Technical Help Desk</span>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 dark:text-emerald-400 text-[10px] font-mono font-bold">
-            Live 24/7
-          </span>
+          <span>Support Desk</span>
         </button>
 
         <button
           type="button"
           onClick={() => setAdminActiveTab('FINANCE_LEDGER')}
-          className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition cursor-pointer ${
+          className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             adminActiveTab === 'FINANCE_LEDGER'
-              ? 'bg-gradient-to-r from-emerald-600 to-indigo-600 text-white shadow-md shadow-emerald-600/20'
+              ? 'bg-gradient-to-r from-emerald-600 to-indigo-600 text-white shadow-sm shadow-emerald-600/20'
               : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
           }`}
         >
           <CreditCard className="w-4 h-4" />
-          <span>Financial Ledger &amp; Real Payouts</span>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[10px] font-mono font-bold">
-            Razorpay + Payouts
-          </span>
+          <span>Financial Ledger</span>
         </button>
       </div>
 
@@ -464,8 +450,8 @@ const AdminDashboardPage = () => {
                 <tr>
                   <td colSpan="6" className="py-8 text-center">
                     <DogLoader 
-                      message="B-Money Security Dog inspecting student records..."
-                      subtext="Fetching student verification queue and college ID cards"
+                      message="Loading student records..."
+                      subtext="Fetching verification requests and directory"
                     />
                   </td>
                 </tr>

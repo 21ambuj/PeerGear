@@ -196,14 +196,14 @@ const AdminFinancialLedgerPanel = () => {
         <button
           type="button"
           onClick={() => setActiveSubTab('WITHDRAWALS')}
-          className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition cursor-pointer ${
+          className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             activeSubTab === 'WITHDRAWALS'
-              ? 'bg-gradient-to-r from-amber-600 to-indigo-600 text-white shadow-md shadow-amber-600/20'
+              ? 'bg-gradient-to-r from-amber-600 to-indigo-600 text-white shadow-sm shadow-amber-600/20'
               : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
           }`}
         >
           <Clock className="w-4 h-4" />
-          <span>Manual Payout Desk &amp; Withdrawals</span>
+          <span>Payout Requests</span>
           {withdrawalCounts.pending > 0 && (
             <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black animate-pulse">
               {withdrawalCounts.pending} Pending
@@ -214,17 +214,14 @@ const AdminFinancialLedgerPanel = () => {
         <button
           type="button"
           onClick={() => setActiveSubTab('REAL_TRANSACTIONS')}
-          className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition cursor-pointer ${
+          className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             activeSubTab === 'REAL_TRANSACTIONS'
-              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/20'
+              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm shadow-emerald-600/20'
               : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
           }`}
         >
           <CreditCard className="w-4 h-4" />
-          <span>Verified Razorpay Transactions</span>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[10px] font-mono font-bold">
-            Real Gateway
-          </span>
+          <span>Transactions</span>
         </button>
       </div>
 
@@ -242,7 +239,7 @@ const AdminFinancialLedgerPanel = () => {
                 <Clock className="w-5 h-5 animate-spin" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">Pending Manual Payouts</p>
+                <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">Pending Payouts</p>
                 <p className="text-xl font-black text-amber-900 dark:text-amber-100">{withdrawalCounts.pending}</p>
                 <p className="text-[10px] text-amber-700 dark:text-amber-400 font-mono font-bold">
                   Total: ₹{withdrawalCounts.pending_amount.toFixed(2)}
@@ -277,9 +274,9 @@ const AdminFinancialLedgerPanel = () => {
                 <ShieldCheck className="w-5 h-5 text-indigo-500" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">Total All-Time Requests</p>
+                <p className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">Total Requests</p>
                 <p className="text-xl font-black text-slate-900 dark:text-zinc-100">{withdrawalCounts.all}</p>
-                <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">Audited Ledger</p>
+                <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">All-Time History</p>
               </div>
             </div>
 
@@ -537,7 +534,7 @@ const AdminFinancialLedgerPanel = () => {
       {activeSubTab === 'REAL_TRANSACTIONS' && (
         <div className="space-y-6">
           
-          {/* Real Gateway Metrics */}
+          {/* Transaction Metrics */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             
             <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/20 dark:bg-emerald-950/20 shadow-xs flex items-center space-x-3">
@@ -545,11 +542,11 @@ const AdminFinancialLedgerPanel = () => {
                 <TrendingUp className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">Total Real Gateway Inflow</p>
+                <p className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">Total Inflow</p>
                 <p className="text-xl font-black text-emerald-900 dark:text-emerald-100">
                   ₹{realMetrics.total_real_inflow.toFixed(2)}
                 </p>
-                <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">Verified Razorpay Payments</p>
+                <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">All Payments &amp; Top-Ups</p>
               </div>
             </div>
 
@@ -558,11 +555,11 @@ const AdminFinancialLedgerPanel = () => {
                 <CreditCard className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-indigo-800 dark:text-indigo-300">Today's Real Collections</p>
+                <p className="text-[11px] font-semibold text-indigo-800 dark:text-indigo-300">Today's Collections</p>
                 <p className="text-xl font-black text-indigo-900 dark:text-indigo-100">
                   ₹{realMetrics.today_real_inflow.toFixed(2)}
                 </p>
-                <p className="text-[10px] text-indigo-700 dark:text-indigo-400 font-medium">Midnight to Present</p>
+                <p className="text-[10px] text-indigo-700 dark:text-indigo-400 font-medium">Today's Settlements</p>
               </div>
             </div>
 
@@ -571,11 +568,11 @@ const AdminFinancialLedgerPanel = () => {
                 <ShieldCheck className="w-5 h-5 text-indigo-500" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">Total Verified Payments</p>
+                <p className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">Total Transactions</p>
                 <p className="text-xl font-black text-slate-900 dark:text-zinc-100">
                   {realMetrics.total_real_transactions}
                 </p>
-                <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">HMAC SHA256 Validated</p>
+                <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">Successful</p>
               </div>
             </div>
 
@@ -584,11 +581,11 @@ const AdminFinancialLedgerPanel = () => {
                 <Lock className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-purple-800 dark:text-purple-300">Gateway Gateway Protocol</p>
-                <p className="text-sm font-black text-purple-900 dark:text-purple-100">PCI-DSS Level 1</p>
+                <p className="text-[11px] font-semibold text-purple-800 dark:text-purple-300">Payment Gateway</p>
+                <p className="text-sm font-black text-purple-900 dark:text-purple-100">Active</p>
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center space-x-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                  <span>Webhook Verified</span>
+                  <span>Secure &amp; Online</span>
                 </span>
               </div>
             </div>
@@ -624,28 +621,28 @@ const AdminFinancialLedgerPanel = () => {
                 onClick={fetchRealTransactions}
                 disabled={loadingTransactions}
                 className="p-2 border border-slate-200 dark:border-zinc-700 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition cursor-pointer flex items-center space-x-1.5 text-xs font-bold"
-                title="Refresh Real Transactions"
+                title="Refresh Transactions"
               >
                 <RefreshCw className={`w-4 h-4 ${loadingTransactions ? 'animate-spin' : ''}`} />
-                <span>Refresh Gateway Feed</span>
+                <span>Refresh Feed</span>
               </button>
 
             </div>
           </div>
 
-          {/* Real Transactions Table */}
+          {/* Transactions Table */}
           <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xs overflow-hidden">
             {loadingTransactions ? (
               <div className="p-12 text-center text-slate-400">
                 <RefreshCw className="w-8 h-8 mx-auto mb-2 animate-spin text-emerald-500" />
-                <p className="text-xs font-semibold">Loading real gateway transactions...</p>
+                <p className="text-xs font-semibold">Loading transactions...</p>
               </div>
             ) : realTransactions.length === 0 ? (
               <div className="p-12 text-center text-slate-400">
                 <CreditCard className="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-zinc-600" />
-                <h4 className="text-sm font-bold text-slate-700 dark:text-zinc-300 mb-1">No Real Gateway Payments Recorded</h4>
+                <h4 className="text-sm font-bold text-slate-700 dark:text-zinc-300 mb-1">No Transactions Recorded</h4>
                 <p className="text-xs text-slate-500 dark:text-zinc-400">
-                  Payments completed through authentic Razorpay checkouts will appear in this audited ledger.
+                  Payments and wallet top-ups will appear here.
                 </p>
               </div>
             ) : (
@@ -657,7 +654,7 @@ const AdminFinancialLedgerPanel = () => {
                       <th className="py-3 px-4">Student &amp; Campus</th>
                       <th className="py-3 px-4">Payment Purpose</th>
                       <th className="py-3 px-4">Amount</th>
-                      <th className="py-3 px-4">Cryptographic Status</th>
+                      <th className="py-3 px-4">Status</th>
                       <th className="py-3 px-4">Date &amp; Time</th>
                     </tr>
                   </thead>
@@ -708,7 +705,7 @@ const AdminFinancialLedgerPanel = () => {
                             {tx.description || (tx.type === 'TOPUP' ? 'B-Money Wallet Top-Up' : 'Equipment Rental Escrow')}
                           </p>
                           <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mt-0.5">
-                            {tx.gateway || 'RAZORPAY'}
+                            {tx.type === 'TOPUP' ? 'Wallet Top-Up' : 'Rental Escrow'}
                           </span>
                         </td>
 
@@ -719,11 +716,11 @@ const AdminFinancialLedgerPanel = () => {
                           </span>
                         </td>
 
-                        {/* Cryptographic Status */}
+                        {/* Status */}
                         <td className="py-3 px-4 whitespace-nowrap">
                           <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                            <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                            <span>Signature Verified</span>
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                            <span>Completed</span>
                           </span>
                         </td>
 

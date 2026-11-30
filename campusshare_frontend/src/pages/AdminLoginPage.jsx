@@ -76,7 +76,7 @@ const AdminLoginPage = ({ onLoginSuccess, onBackToStudent }) => {
           
           <span className="text-[11px] font-mono font-semibold text-emerald-400 bg-emerald-950/80 border border-emerald-800/80 px-2.5 py-1 rounded-full flex items-center space-x-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Admin Gateway v2.4</span>
+            <span>Admin Gateway</span>
           </span>
         </div>
 
@@ -153,29 +153,16 @@ const AdminLoginPage = ({ onLoginSuccess, onBackToStudent }) => {
             </button>
           </form>
 
-          {/* Demo Admin Quick Button */}
+          {/* Admin Credentials Shortcut */}
           <div className="mt-5 pt-4 border-t border-slate-700/80 text-center">
             <button
               type="button"
               onClick={handleFillDemoAdmin}
-              className="text-xs text-indigo-400 hover:text-indigo-300 font-bold cursor-pointer inline-flex items-center space-x-1 hover:underline"
+              className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold cursor-pointer inline-flex items-center space-x-1 hover:underline"
             >
               <KeyRound className="w-3.5 h-3.5" />
-              <span>Fill Demo Admin Credentials (Prof. D. Sen)</span>
+              <span>Fill Administrator Credentials</span>
             </button>
-          </div>
-
-          {/* Security Features Info Box */}
-          <div className="mt-6 bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-            <div className="flex items-center space-x-1.5 text-[11px] font-bold text-slate-300">
-              <Building2 className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Campus Security Protections Active:</span>
-            </div>
-            <ul className="text-[11px] text-slate-400 space-y-1 pl-5 list-disc">
-              <li>Role-based access control strictly enforced (Role: ADMIN).</li>
-              <li>Student passwords and hashes are permanently redacted.</li>
-              <li>All moderation decisions (Approve, Reject, Block) are audit-logged.</li>
-            </ul>
           </div>
 
         </div>

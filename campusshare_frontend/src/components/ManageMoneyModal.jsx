@@ -534,7 +534,7 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
                           <span>Razorpay Secure Checkout</span>
                         </h4>
                         <p className="text-[10px] text-slate-500 dark:text-zinc-400">
-                          PCI-DSS Level 1 Compliant • 256-Bit SSL Encrypted
+                          256-Bit SSL Encrypted • Instant Settlement
                         </p>
                       </div>
                     </div>
