@@ -107,14 +107,22 @@ def request_withdrawal_view(request):
     now = datetime.now(timezone.utc)
     request_id = f"WDR-{random.randint(10000, 99999)}"
 
-    # Immediately hold/deduct funds from active wallet balance so student cannot double-spend
-    users_col.update_one(
-        {"_id": user["_id"]},
+    # Immediately hold/deduct funds from active wallet balance with atomic condition to prevent double-spending race conditions
+    update_res = users_col.update_one(
+        {
+            "_id": user["_id"],
+            "wallet_balance": {"$gte": amount}
+        },
         {
             "$inc": {"wallet_balance": -amount},
             "$set": {"updated_at": now}
         }
     )
+    if update_res.modified_count == 0:
+        return JsonResponse({
+            "error": "Withdrawal request rejected: Insufficient wallet balance or concurrent transaction in progress."
+        }, status=400)
+
     updated_user = users_col.find_one({"_id": user["_id"]})
 
     withdrawal_doc = {

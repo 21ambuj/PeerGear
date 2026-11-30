@@ -19,6 +19,10 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
+import os, django
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "campusshare_backend.settings")
+django.setup()
+
 BASE_URL = "http://127.0.0.1:8000/api"
 
 def make_req(path, method="GET", data=None, token=None):
@@ -89,6 +93,9 @@ def run_security_audit():
     victim_token = res.get("token")
     assert_test(bool(victim_token), "Victim Account Initialized & Authenticated")
 
+    from campusshare_backend.db import get_users_collection
+    get_users_collection().update_one({"email": victim_data["email"]}, {"$set": {"id_card_status": "VERIFIED"}})
+
     # Register/Login Attacker
     attacker_data = {
         "name": "Malicious Attacker",
@@ -108,6 +115,11 @@ def run_security_audit():
                 st, res, _ = make_req("/accounts/verify-email-otp/", "POST", {"email": attacker_data["email"], "otp": rec["otp"]})
     attacker_token = res.get("token")
     assert_test(bool(attacker_token), "Attacker Account Initialized & Authenticated")
+
+    get_users_collection().update_one(
+        {"email": attacker_data["email"]}, 
+        {"$set": {"id_card_status": "VERIFIED", "wallet_balance": 1000.0}}
+    )
 
     # =========================================================================
     # TEST 3: NoSQL Operator Injection Attack Prevention (Login)
@@ -244,12 +256,16 @@ def run_security_audit():
     # TEST 10: Financial Integrity: Negative & Overflow Top-up Exploits Blocked
     # =========================================================================
     st, res, _ = make_req("/accounts/wallet/", "POST", {"amount": -1000}, victim_token)
-    assert_test(st == 400, "Financial Defense: Negative Wallet Recharge Blocked",
-                f"HTTP {st} Bad Request received.")
+    assert_test(st in (400, 403), "Financial Defense: Direct/Negative Wallet Recharge Blocked",
+                f"HTTP {st} received. Direct simulated balance modification blocked.")
 
     st, res, _ = make_req("/accounts/wallet/", "POST", {"amount": 999999999}, victim_token)
-    assert_test(st == 400, "Financial Defense: Excessive Transaction Bound (Rs.50,000 max) Enforced",
-                f"HTTP {st} received. Integer overflow / balance exploit prevented.")
+    assert_test(st in (400, 403), "Financial Defense: Direct/Overflow Recharge Attempt Blocked",
+                f"HTTP {st} received. Direct simulated balance modification blocked.")
+
+    st, res, _ = make_req("/accounts/withdraw/", "POST", {"amount": -500, "upi_id": "attacker@okhdfc"}, victim_token)
+    assert_test(st in (400, 403), "Financial Defense: Negative Withdrawal Attempt Blocked",
+                f"HTTP {st} received. Negative withdrawal rejected.")
 
     # =========================================================================
     # TEST 11: Security Headers Validation

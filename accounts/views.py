@@ -36,7 +36,16 @@ from accounts.utils import (
     check_user_id_verified
 )
 from accounts.email_service import send_verification_email, send_password_reset_email
-from campusshare_backend.security import sanitize_text, safe_str, safe_float
+from campusshare_backend.security import (
+    sanitize_text, 
+    safe_str, 
+    safe_float,
+    is_safe_url,
+    get_client_ip,
+    check_rate_limit,
+    is_disposable_email,
+    validate_magic_bytes
+)
 from pymongo.errors import DuplicateKeyError
 
 def issue_or_reuse_otp(email: str, student_name: str = "Student") -> str:
@@ -125,6 +134,16 @@ def register_view(request):
 
     if "@" not in email or "." not in email.split("@")[-1] or len(email) < 5:
         return JsonResponse({"error": "Please provide a valid personal or university email address."}, status=400)
+
+    # Rate limiting: maximum 10 registrations per 10 minutes per IP
+    client_ip = get_client_ip(request)
+    allowed, retry_after = check_rate_limit(f"reg:{client_ip}", max_requests=10, window_seconds=600)
+    if not allowed:
+        return JsonResponse({"error": f"Too many registration attempts. Please wait {retry_after} seconds before trying again."}, status=429)
+
+    # Block disposable / temporary email services
+    if is_disposable_email(email):
+        return JsonResponse({"error": "Disposable or temporary email addresses are not permitted. Please use your official university or personal email."}, status=400)
 
     # Protect reserved administrative handles from student self-registration
     reserved_prefixes = ["admin@", "administrator@", "support@", "root@", "moderator@", "staff@"]
@@ -590,6 +609,12 @@ def upload_id_card_view(request):
         if uploaded_file.size > 10 * 1024 * 1024:
             return JsonResponse({"error": "File size exceeds 10MB limit."}, status=400)
 
+        # Validate magic bytes against spoofed file extensions / polyglot attacks
+        first_chunk = next(uploaded_file.chunks(4096), b"")
+        if not validate_magic_bytes(first_chunk, ext):
+            return JsonResponse({"error": f"Security validation failed: File content does not match a genuine {ext.upper()} document."}, status=400)
+        uploaded_file.seek(0)
+
         file_type = "pdf" if ext == ".pdf" else "image"
 
         # Save to media/id_cards/
@@ -623,6 +648,8 @@ def upload_id_card_view(request):
             file_type = "image"
             file_url = id_data
         elif id_data.startswith("http"):
+            if not is_safe_url(id_data):
+                return JsonResponse({"error": "Security validation failed: Insecure or invalid URL scheme."}, status=400)
             file_url = id_data
         else:
             return JsonResponse({"error": "Invalid ID card data. Must be an image or PDF."}, status=400)
@@ -708,6 +735,12 @@ def login_view(request):
 
     if not email or not password:
         return JsonResponse({"error": "Email and password are required."}, status=400)
+
+    # Rate limiting: max 15 attempts per minute per IP to block brute-force attacks
+    client_ip = get_client_ip(request)
+    allowed, retry_after = check_rate_limit(f"login:{client_ip}", max_requests=15, window_seconds=60)
+    if not allowed:
+        return JsonResponse({"error": f"Too many login attempts. Please wait {retry_after} seconds before trying again."}, status=429)
 
     users_col = get_users_collection()
     user = users_col.find_one({"email": email})

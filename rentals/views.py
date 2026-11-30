@@ -124,8 +124,18 @@ def create_rental_booking(request):
     gateway_amount = safe_float(data.get("gateway_amount", 0.0))
     is_real = bool("RAZORPAY" in payment_method or "pay_" in utr_number or "order_" in transaction_ref)
 
-    # Deduct total_payable from renter wallet
-    users_col.update_one({"_id": user["_id"]}, {"$inc": {"wallet_balance": -total_payable}})
+    # Deduct total_payable from renter wallet atomically to prevent double-spending race conditions
+    deduct_res = users_col.update_one(
+        {
+            "_id": user["_id"],
+            "wallet_balance": {"$gte": total_payable}
+        },
+        {"$inc": {"wallet_balance": -total_payable}}
+    )
+    if deduct_res.modified_count == 0:
+        return JsonResponse({
+            "error": "Booking transaction failed: Insufficient wallet balance or concurrent reservation in progress."
+        }, status=400)
 
     # Generate random 4-digit handover OTP
     handover_otp = str(random.randint(1000, 9999))

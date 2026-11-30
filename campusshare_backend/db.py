@@ -90,26 +90,41 @@ def get_support_tickets_collection() -> Collection:
 def get_withdrawals_collection() -> Collection:
     return get_db()['withdrawals']
 
+# Sensitive field names that MUST NEVER be serialized or leaked in API responses
+SENSITIVE_FIELD_NAMES = {
+    'password_hash',
+    'password',
+    'salt',
+    'auth_salt',
+    'otp_secret',
+    'reset_token',
+    'raw_password'
+}
+
 # BSON Serialization Helper - Unit II (BSON Data Types)
-def serialize_doc(doc):
+def serialize_doc(doc, redact_sensitive: bool = True):
     """
     Recursively converts BSON types (ObjectId, datetime) into JSON-serializable types.
+    Automatically redacts sensitive credential fields (password_hash, etc.)
+    to guarantee zero credential leakage across all public and admin API endpoints.
     """
     if doc is None:
         return None
     
     if isinstance(doc, list):
-        return [serialize_doc(item) for item in doc]
+        return [serialize_doc(item, redact_sensitive=redact_sensitive) for item in doc]
     
     if isinstance(doc, dict):
         result = {}
         for key, value in doc.items():
+            if redact_sensitive and key in SENSITIVE_FIELD_NAMES:
+                continue
             if isinstance(value, ObjectId):
                 result[key] = str(value)
             elif isinstance(value, (datetime, date)):
                 result[key] = value.isoformat()
-            elif isinstance(value, dict) or isinstance(value, list):
-                result[key] = serialize_doc(value)
+            elif isinstance(value, (dict, list)):
+                result[key] = serialize_doc(value, redact_sensitive=redact_sensitive)
             else:
                 result[key] = value
         return result

@@ -133,3 +133,98 @@ def safe_str(val: Any, max_length: int = 255) -> str:
     if isinstance(val, (dict, list)):
         return ""
     return sanitize_text(val, max_length=max_length, escape_html=True)
+
+
+# ============================================================================
+# Advanced Defenses: Rate Limiting, IP Extraction & Anti-Bot Protection
+# ============================================================================
+
+import time
+import threading
+
+_rate_limit_lock = threading.Lock()
+_rate_limit_cache = {}  # key -> list of float timestamps
+
+def get_client_ip(request) -> str:
+    """Extracts client IP address safely, checking proxy headers."""
+    if not request:
+        return "127.0.0.1"
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        ip = x_forwarded_for.split(',')[0].strip()
+        if ip:
+            return ip
+    return request.META.get('REMOTE_ADDR', '127.0.0.1').strip()
+
+def check_rate_limit(key: str, max_requests: int = 10, window_seconds: int = 60) -> tuple[bool, int]:
+    """
+    Thread-safe sliding-window rate limiter.
+    Returns (allowed: bool, retry_after_seconds: int).
+    """
+    now = time.time()
+    cutoff = now - window_seconds
+
+    with _rate_limit_lock:
+        timestamps = _rate_limit_cache.get(key, [])
+        # Prune expired timestamps
+        valid_timestamps = [t for t in timestamps if t > cutoff]
+
+        if len(valid_timestamps) >= max_requests:
+            oldest_relevant = valid_timestamps[0]
+            retry_after = max(1, int(oldest_relevant + window_seconds - now))
+            _rate_limit_cache[key] = valid_timestamps
+            return False, retry_after
+
+        valid_timestamps.append(now)
+        _rate_limit_cache[key] = valid_timestamps
+        return True, 0
+
+# Comprehensive blacklist of disposable / temporary email provider domains
+DISPOSABLE_EMAIL_DOMAINS = {
+    'mailinator.com', 'tempmail.com', 'temp-mail.org', '10minutemail.com',
+    'guerrillamail.com', 'guerrillamail.net', 'guerrillamail.org',
+    'yopmail.com', 'throwawaymail.com', 'fakeinbox.com', 'sharklasers.com',
+    'getairmail.com', 'trashmail.com', 'dispostable.com', 'crazymailing.com',
+    'maildrop.cc', 'inboxkitten.com', 'tempail.com', 'generator.email'
+}
+
+def is_disposable_email(email: str) -> bool:
+    """
+    Returns True if email domain belongs to known disposable/temporary email provider.
+    Prevents bot account creation and temporary address abuse.
+    """
+    if not email or "@" not in email:
+        return False
+    domain = email.split("@")[-1].strip().lower()
+    return domain in DISPOSABLE_EMAIL_DOMAINS
+
+def validate_magic_bytes(file_bytes: bytes, file_ext: str) -> bool:
+    """
+    Validates file binary signatures (magic bytes) to prevent disguised executable,
+    HTML, or polyglot script uploads.
+    """
+    if not file_bytes:
+        return False
+
+    ext = file_ext.lower().strip()
+    if not ext.startswith("."):
+        ext = "." + ext
+
+    # PDF header: %PDF
+    if ext == ".pdf":
+        return file_bytes.startswith(b"%PDF")
+
+    # JPEG header: \xFF\xD8\xFF
+    if ext in (".jpg", ".jpeg"):
+        return file_bytes.startswith(b"\xFF\xD8\xFF")
+
+    # PNG header: \x89PNG\r\n\x1a\n
+    if ext == ".png":
+        return file_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+
+    # WEBP header: RIFF....WEBP
+    if ext == ".webp":
+        return len(file_bytes) >= 12 and file_bytes[:4] == b"RIFF" and file_bytes[8:12] == b"WEBP"
+
+    return False
+
