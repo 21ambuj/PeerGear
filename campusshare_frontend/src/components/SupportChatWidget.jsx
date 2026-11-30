@@ -125,6 +125,27 @@ const SupportChatWidget = () => {
     }
   }, [view, activeTicket?.messages]);
 
+  // Live polling for real-time support chat replies without page refresh
+  useEffect(() => {
+    if (!isOpen || view !== 'THREAD' || !activeTicket?._id) return;
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await supportApi.getTicket(activeTicket._id);
+        if (res.data?.ticket) {
+          setActiveTicket((prev) => {
+            if (!prev) return res.data.ticket;
+            const prevCount = prev.messages?.length || 0;
+            const newCount = res.data.ticket.messages?.length || 0;
+            return prevCount !== newCount ? res.data.ticket : prev;
+          });
+        }
+      } catch (e) {}
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [isOpen, view, activeTicket?._id]);
+
   const loadTickets = async () => {
     if (!user) return;
     try {

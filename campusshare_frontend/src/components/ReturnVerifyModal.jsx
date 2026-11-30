@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { rentalsApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { dataCache } from '../utils/dataCache';
 import { X, ShieldCheck, AlertTriangle, CheckCircle2, AlertCircle } from 'lucide-react';
 
 const ReturnVerifyModal = ({ rental, onClose, onSuccess }) => {
@@ -25,6 +26,11 @@ const ReturnVerifyModal = ({ rental, onClose, onSuccess }) => {
         photos: [photoUrl],
       });
 
+      dataCache.invalidate('my_rentals_');
+      dataCache.invalidate('items_');
+      dataCache.invalidate('recs_');
+      window.dispatchEvent(new Event('campusshare-rental-updated'));
+      window.dispatchEvent(new Event('campusshare-item-created'));
       await refreshUser();
       if (onSuccess) onSuccess();
       onClose();

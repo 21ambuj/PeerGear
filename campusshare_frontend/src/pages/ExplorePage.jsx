@@ -215,6 +215,21 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
       fetchDynamicCategories();
       if (user) fetchItems(true);
     };
+    const handleRentalUpdated = () => {
+      dataCache.invalidate('items_');
+      dataCache.invalidate('recs_');
+      if (user) fetchItems(true);
+    };
+    const handleTabActivated = (e) => {
+      if (e.detail === 'explore' && user) {
+        fetchItems(true);
+      }
+    };
+    const handleWindowFocus = () => {
+      if (user) {
+        fetchItems(false);
+      }
+    };
     const handleFocusSearch = () => {
       const el = document.getElementById('campus-global-search-input');
       if (el) {
@@ -228,14 +243,20 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
       }
     };
     window.addEventListener('campusshare-item-created', handleItemCreated);
+    window.addEventListener('campusshare-rental-updated', handleRentalUpdated);
+    window.addEventListener('campusshare-tab-activated', handleTabActivated);
+    window.addEventListener('focus', handleWindowFocus);
     window.addEventListener('campusshare-focus-search', handleFocusSearch);
     window.addEventListener('campusshare-set-category', handleSetCategory);
     return () => {
       window.removeEventListener('campusshare-item-created', handleItemCreated);
+      window.removeEventListener('campusshare-rental-updated', handleRentalUpdated);
+      window.removeEventListener('campusshare-tab-activated', handleTabActivated);
+      window.removeEventListener('focus', handleWindowFocus);
       window.removeEventListener('campusshare-focus-search', handleFocusSearch);
       window.removeEventListener('campusshare-set-category', handleSetCategory);
     };
-  }, [selectedCategory, sortBy, searchQuery, user, campusFilter]);
+  }, [selectedCategory, sortBy, searchQuery, user, campusFilter, selectedCampusNode]);
 
   const fetchDynamicCategories = async () => {
     const cached = dataCache.get('categories_list');

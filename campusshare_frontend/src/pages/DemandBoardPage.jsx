@@ -50,6 +50,21 @@ const DemandBoardPage = ({ onFulfillRequest }) => {
 
   useEffect(() => {
     fetchRequests();
+
+    const handleTabActivated = (e) => {
+      if (e.detail === 'demand-board') {
+        fetchRequests(true);
+      }
+    };
+    const handleFocus = () => {
+      fetchRequests(false);
+    };
+    window.addEventListener('campusshare-tab-activated', handleTabActivated);
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      window.removeEventListener('campusshare-tab-activated', handleTabActivated);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, []);
 
   const fetchRequests = async (forceRefresh = false) => {
@@ -99,7 +114,8 @@ const DemandBoardPage = ({ onFulfillRequest }) => {
       setShowModal(false);
       setKeyword('');
       setNotes('');
-      fetchRequests();
+      dataCache.invalidate('demand_requests_');
+      fetchRequests(true);
     } catch (e) {
       const msg = e.response?.data?.error || "Failed to post request. Please try again.";
       setFormError(msg);
@@ -113,7 +129,8 @@ const DemandBoardPage = ({ onFulfillRequest }) => {
     try {
       await requestsApi.delete(id);
       showToast(`Request for '${title}' removed.`, "success", "Request Deleted");
-      fetchRequests();
+      dataCache.invalidate('demand_requests_');
+      fetchRequests(true);
     } catch (e) {
       const msg = e.response?.data?.error || "Failed to delete request.";
       showToast(msg, "error", "Delete Failed");

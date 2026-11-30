@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { rentalsApi } from '../api/client';
+import { dataCache } from '../utils/dataCache';
 import { 
   X, 
   Calendar, 
@@ -76,6 +77,11 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
       });
 
       setBookingResult(res.data);
+      dataCache.invalidate('items_');
+      dataCache.invalidate('my_rentals_');
+      dataCache.invalidate('recs_');
+      window.dispatchEvent(new Event('campusshare-rental-updated'));
+      window.dispatchEvent(new Event('campusshare-item-created'));
       await refreshUser();
       showToast(`Reserved '${item.title}'! Handover OTP: ${res.data.handover_otp}`, 'success', 'Booking Confirmed');
       if (onSuccess) onSuccess();
@@ -142,6 +148,11 @@ const BookingModal = ({ item, onClose, onSuccess, onOpenAuth }) => {
       });
 
       setBookingResult(res.data);
+      dataCache.invalidate('items_');
+      dataCache.invalidate('my_rentals_');
+      dataCache.invalidate('recs_');
+      window.dispatchEvent(new Event('campusshare-rental-updated'));
+      window.dispatchEvent(new Event('campusshare-item-created'));
       await refreshUser();
       showToast(`Reserved '${item.title}'! Handover OTP: ${res.data.handover_otp}`, 'success', 'Booking Confirmed');
       if (onSuccess) onSuccess();

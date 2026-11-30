@@ -132,6 +132,15 @@ const AdminFinancialLedgerPanel = () => {
     }
   }, [activeSubTab]);
 
+  useEffect(() => {
+    const handleFocus = () => {
+      fetchWithdrawals();
+      if (activeSubTab === 'REAL_TRANSACTIONS') fetchRealTransactions();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [activeSubTab, withdrawalStatusFilter]);
+
   // Handle Manual Disburse Submit
   const handleExecuteDisburse = async (e) => {
     e.preventDefault();

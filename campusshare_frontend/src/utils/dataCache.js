@@ -4,7 +4,7 @@
  */
 
 const _CACHE = new Map();
-const DEFAULT_TTL = 3 * 60 * 1000; // 3 minutes
+const DEFAULT_TTL = 10 * 1000; // 10 seconds (ultra-fresh SWR revalidation)
 
 export const dataCache = {
   get(key) {

@@ -71,13 +71,27 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
       dataCache.invalidate('items_');
       fetchRentalsAndListings(true);
     };
+    const handleTabActivated = (e) => {
+      if (typeof e.detail === 'string' && e.detail.startsWith('my-rentals')) {
+        fetchRentalsAndListings(true);
+      }
+    };
+    const handleWindowFocus = () => {
+      if (user) {
+        fetchRentalsAndListings(false);
+      }
+    };
     window.addEventListener('campusshare-rental-updated', handleRentalUpdated);
     window.addEventListener('campusshare-item-created', handleItemCreated);
+    window.addEventListener('campusshare-tab-activated', handleTabActivated);
+    window.addEventListener('focus', handleWindowFocus);
     return () => {
       window.removeEventListener('campusshare-rental-updated', handleRentalUpdated);
       window.removeEventListener('campusshare-item-created', handleItemCreated);
+      window.removeEventListener('campusshare-tab-activated', handleTabActivated);
+      window.removeEventListener('focus', handleWindowFocus);
     };
-  }, [activeTab]);
+  }, [activeTab, user]);
 
   const fetchRentalsAndListings = async (forceRefresh = false) => {
     const cacheKey = `my_rentals_${activeTab}_${user?._id || 'guest'}`;

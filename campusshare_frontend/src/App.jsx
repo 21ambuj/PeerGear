@@ -47,10 +47,11 @@ const AppContent = () => {
     }
   }, [user, activeTab]);
 
-  // Page Transition Animated Dog Loader
+  // Page Transition & Reactive Tab Broadcast
   useEffect(() => {
     if (previousTabRef.current !== activeTab) {
       previousTabRef.current = activeTab;
+      window.dispatchEvent(new CustomEvent('campusshare-tab-activated', { detail: activeTab }));
       setIsPageTransitioning(true);
       const timer = setTimeout(() => {
         setIsPageTransitioning(false);

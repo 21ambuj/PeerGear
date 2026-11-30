@@ -70,6 +70,25 @@ const HistoryPage = ({ onNavigateToRentals, onNavigateToExplore }) => {
 
   useEffect(() => {
     fetchHistoryData();
+
+    const handleUpdate = () => {
+      fetchHistoryData();
+    };
+    const handleTabActivated = (e) => {
+      if (e.detail === 'history') {
+        fetchHistoryData();
+      }
+    };
+    window.addEventListener('campusshare-rental-updated', handleUpdate);
+    window.addEventListener('campusshare-wallet-updated', handleUpdate);
+    window.addEventListener('campusshare-tab-activated', handleTabActivated);
+    window.addEventListener('focus', handleUpdate);
+    return () => {
+      window.removeEventListener('campusshare-rental-updated', handleUpdate);
+      window.removeEventListener('campusshare-wallet-updated', handleUpdate);
+      window.removeEventListener('campusshare-tab-activated', handleTabActivated);
+      window.removeEventListener('focus', handleUpdate);
+    };
   }, []);
 
   const fetchHistoryData = async () => {

@@ -92,6 +92,25 @@ const AdminSupportDeskPanel = () => {
     fetchTickets();
   }, [statusFilter, categoryFilter]);
 
+  // Live polling for active ticket conversation
+  useEffect(() => {
+    if (!activeTicket?._id) return;
+    const interval = setInterval(async () => {
+      try {
+        const res = await supportApi.getTicket(activeTicket._id);
+        if (res.data?.ticket) {
+          setActiveTicket((prev) => {
+            if (!prev) return res.data.ticket;
+            const prevCount = prev.messages?.length || 0;
+            const newCount = res.data.ticket.messages?.length || 0;
+            return prevCount !== newCount ? res.data.ticket : prev;
+          });
+        }
+      } catch (e) {}
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [activeTicket?._id]);
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     fetchTickets();

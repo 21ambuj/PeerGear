@@ -146,6 +146,7 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
 
             if (verifyRes.data.success) {
               await refreshUser();
+              window.dispatchEvent(new Event('campusshare-wallet-updated'));
               setTopupReceipt({
                 transaction_ref: response.razorpay_order_id,
                 utr_number: response.razorpay_payment_id,
@@ -241,6 +242,7 @@ const ManageMoneyModal = ({ isOpen, onClose, initialView = 'CHOICE', onSuccess }
       });
 
       await refreshUser();
+      window.dispatchEvent(new Event('campusshare-wallet-updated'));
 
       setWithdrawReceipt({
         request_id: res.request_id || res.data?.request_id || `WDR-${Date.now().toString().slice(-5)}`,

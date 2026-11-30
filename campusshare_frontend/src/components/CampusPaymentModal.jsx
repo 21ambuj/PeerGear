@@ -152,6 +152,7 @@ const CampusPaymentModal = ({
               setTxnReceipt(receipt);
               setProcessing(false);
               setPaymentComplete(true);
+              window.dispatchEvent(new Event('campusshare-wallet-updated'));
 
               if (onPaymentSuccess) {
                 onPaymentSuccess(receipt);

@@ -3,6 +3,7 @@ import { Html5Qrcode } from 'html5-qrcode';
 import { rentalsApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
+import { dataCache } from '../utils/dataCache';
 import { 
   X, 
   KeyRound, 
@@ -218,6 +219,11 @@ const PickupVerifyModal = ({ rental, onClose, onSuccess }) => {
         'success', 
         'Pickup Verified & Wallet Credited'
       );
+      dataCache.invalidate('my_rentals_');
+      dataCache.invalidate('items_');
+      dataCache.invalidate('recs_');
+      window.dispatchEvent(new Event('campusshare-rental-updated'));
+      window.dispatchEvent(new Event('campusshare-item-created'));
       if (refreshUser) {
         try {
           await refreshUser();

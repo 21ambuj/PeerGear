@@ -114,6 +114,12 @@ const AdminDashboardPage = () => {
 
   useEffect(() => {
     fetchDirectory();
+
+    const handleFocus = () => {
+      fetchDirectory();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
   }, [idStatus, accountStatus]);
 
   const handleSearchSubmit = (e) => {
