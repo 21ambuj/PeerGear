@@ -689,14 +689,6 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
                 /* Sleek Tech Sign In / Register Buttons */
                 <div className="flex items-center space-x-2 shrink-0">
                   <button
-                    onClick={() => setActiveTab('admin-login')}
-                    className="p-1.5 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-full transition-all duration-200 cursor-pointer flex items-center space-x-1 border border-zinc-200 dark:border-white/[0.08] hover:scale-105 active:scale-95 shrink-0"
-                    title="Campus Administrator Portal"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400 shrink-0" />
-                    <span className="hidden sm:inline">Admin</span>
-                  </button>
-                  <button
                     onClick={(e) => onOpenAuth('login', 'FORM', e)}
                     className="px-3.5 py-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-full transition-all duration-200 cursor-pointer whitespace-nowrap hover:scale-105 active:scale-95 shrink-0"
                   >
@@ -873,21 +865,6 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
               </div>
               <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-300 font-bold">Chat</span>
             </button>
-
-            {/* Admin Console Quick Link */}
-            <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
-              <span className="text-[11px] text-zinc-400">Campus Student Network</span>
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setActiveTab(user?.role === 'ADMIN' ? 'admin' : 'admin-login');
-                }}
-                className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 flex items-center space-x-1 cursor-pointer"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Admin Console</span>
-              </button>
-            </div>
 
           </div>
         )}

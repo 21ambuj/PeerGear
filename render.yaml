@@ -1,7 +1,7 @@
 services:
   # Backend Django API
   - type: web
-    name: peergear-backend
+    name: rentaxe-backend
     env: python
     buildCommand: "pip install -r requirements.txt"
     startCommand: "gunicorn campusshare_backend.wsgi:application --bind 0.0.0.0:$PORT"
@@ -19,7 +19,7 @@ services:
 
   # Frontend Vite React Static Site
   - type: web
-    name: peergear-frontend
+    name: rentaxe-frontend
     env: static
     buildCommand: "cd campusshare_frontend && npm install && npm run build"
     staticPublishPath: "./campusshare_frontend/dist"

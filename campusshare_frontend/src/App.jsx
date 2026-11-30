@@ -47,6 +47,31 @@ const AppContent = () => {
     }
   }, [user, activeTab]);
 
+  // Handle direct URL hash and path routing (e.g. /#admin, /#admin-login, ?tab=admin)
+  useEffect(() => {
+    const handleUrlRoute = () => {
+      const hash = (window.location.hash || '').replace('#', '').trim().toLowerCase();
+      const pathname = (window.location.pathname || '').replace('/', '').trim().toLowerCase();
+      const searchParams = new URLSearchParams(window.location.search);
+      const tabParam = (searchParams.get('tab') || searchParams.get('view') || '').trim().toLowerCase();
+
+      const targetRoute = hash || tabParam || (pathname === 'admin' ? 'admin' : '');
+      if (targetRoute === 'admin' || targetRoute === 'admin-login') {
+        setActiveTab(user?.role === 'ADMIN' ? 'admin' : 'admin-login');
+      } else if (targetRoute && ['explore', 'list-item', 'my-rentals', 'demand-board', 'disputes', 'analytics', 'history'].includes(targetRoute)) {
+        setActiveTab(targetRoute);
+      }
+    };
+
+    handleUrlRoute();
+    window.addEventListener('hashchange', handleUrlRoute);
+    window.addEventListener('popstate', handleUrlRoute);
+    return () => {
+      window.removeEventListener('hashchange', handleUrlRoute);
+      window.removeEventListener('popstate', handleUrlRoute);
+    };
+  }, [user]);
+
   // Page Transition & Reactive Tab Broadcast
   useEffect(() => {
     if (previousTabRef.current !== activeTab) {

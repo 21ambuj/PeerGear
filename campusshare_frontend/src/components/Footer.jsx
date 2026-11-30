@@ -253,17 +253,17 @@ const Footer = ({ setActiveTab, onOpenAuth, user }) => {
               <span>Campus Portals</span>
             </p>
             <ul className="space-y-2 text-xs">
-              <li>
-                <button
-                  onClick={() => setActiveTab(user?.role === 'ADMIN' ? 'admin' : 'admin-login')}
-                  className="text-indigo-400 hover:text-indigo-300 font-bold transition flex items-center space-x-1.5 group cursor-pointer"
-                >
-                  <ShieldCheck className="w-3 h-3 text-indigo-400" />
-                  <span>Admin Console</span>
-                </button>
-              </li>
               {user?.role === 'ADMIN' ? (
                 <>
+                  <li>
+                    <button
+                      onClick={() => setActiveTab('admin')}
+                      className="text-indigo-400 hover:text-indigo-300 font-bold transition flex items-center space-x-1.5 group cursor-pointer"
+                    >
+                      <ShieldCheck className="w-3 h-3 text-indigo-400" />
+                      <span>Admin Console</span>
+                    </button>
+                  </li>
                   <li>
                     <button
                       onClick={() => setActiveTab('disputes')}

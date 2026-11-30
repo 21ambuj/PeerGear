@@ -1,4 +1,5 @@
 {
+  "name": "rentaxe",
   "rewrites": [
     {
       "source": "/(.*)",
