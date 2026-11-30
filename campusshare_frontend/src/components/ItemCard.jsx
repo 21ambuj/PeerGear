@@ -68,7 +68,10 @@ const ItemCard = ({ item, onSelect, onBook, animationDelayClass = '' }) => {
             </h3>
             <div className="flex items-center space-x-1 shrink-0 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/40 px-2 py-0.5 rounded-lg text-amber-800 dark:text-amber-300 text-xs font-black shadow-2xs">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-              <span>{item.ratings?.average || 5.0}</span>
+              <span>{Number(item.ratings?.average || 5.0).toFixed(1)}</span>
+              {item.ratings?.total_reviews > 0 && (
+                <span className="text-[10px] text-amber-600 dark:text-amber-400 font-normal">({item.ratings.total_reviews})</span>
+              )}
             </div>
           </div>
 

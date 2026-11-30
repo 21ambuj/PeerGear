@@ -1082,7 +1082,7 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-zinc-400 mb-4 pb-4 border-b border-slate-100 dark:border-zinc-800">
                 <span>📍 {selectedItem.pickup_location}</span>
                 <span>•</span>
-                <span>⭐ {selectedItem.ratings?.average || 5.0} ({selectedItem.ratings?.total_reviews || 0} reviews)</span>
+                <span>⭐ {Number(selectedItem.ratings?.average || 5.0).toFixed(1)} ({selectedItem.ratings?.total_reviews || 0} {selectedItem.ratings?.total_reviews === 1 ? 'review' : 'reviews'})</span>
               </div>
 
               <div className="mb-4">
@@ -1136,7 +1136,7 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
                       )}
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                      📍 {selectedItem.owner?.hostel_block || 'Campus Residence'} • <span className="text-amber-700 dark:text-amber-400 font-bold">★ {selectedItem.owner?.trust_score || 5.0} Trust</span>
+                      📍 {selectedItem.owner?.hostel_block || 'Campus Residence'} • <span className="text-amber-700 dark:text-amber-400 font-bold">★ {Number(selectedItem.owner?.trust_score || 5.0).toFixed(1)} Trust</span>
                     </p>
                   </div>
                 </div>

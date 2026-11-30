@@ -808,14 +808,20 @@ def submit_review_view(request, rental_id):
     obj_id = to_object_id(rental_id)
     rentals_col = get_rentals_collection()
     items_col = get_items_collection()
+    users_col = get_users_collection()
+    notifications_col = get_notifications_collection()
 
     rental = rentals_col.find_one({"_id": obj_id})
     if not rental:
         return JsonResponse({"error": "Rental not found."}, status=404)
 
+    user_id_str = str(user["_id"])
+    renter_id_str = str(rental.get("renter_id"))
+    owner_id_str = str(rental.get("owner_id"))
+
     # Authorization check (BOLA / IDOR defense): Only renter or owner can submit a review
-    if str(rental.get("renter_id")) != str(user["_id"]) and str(rental.get("owner_id")) != str(user["_id"]) and user.get("role") != "ADMIN":
-        return JsonResponse({"error": "Unauthorized: Only the contract participants can submit a review."}, status=403)
+    if user_id_str != renter_id_str and user_id_str != owner_id_str and user.get("role") != "ADMIN":
+        return JsonResponse({"error": "Unauthorized: Only contract participants can submit a review."}, status=403)
 
     if rental.get("status") not in ["COMPLETED", "COMPLETED_DISPUTE_SETTLED"]:
         return JsonResponse({"error": "Reviews can only be submitted after the rental is completed."}, status=400)
@@ -830,22 +836,105 @@ def submit_review_view(request, rental_id):
         return JsonResponse({"error": "Valid rating (1-5) and comment required."}, status=400)
 
     rating = max(1, min(5, rating))
+    now = datetime.utcnow()
 
-    rentals_col.update_one(
-        {"_id": obj_id},
-        {"$set": {"rating_given": rating, "review_comment": comment}}
-    )
+    is_renter = (user_id_str == renter_id_str)
+    item_id = to_object_id(rental.get("item_id"))
+    owner_id = to_object_id(rental.get("owner_id"))
+    renter_id = to_object_id(rental.get("renter_id"))
 
-    # Recalculate average item rating
-    items_col.update_one(
-        {"_id": rental["item_id"]},
-        {
-            "$inc": {"ratings.total_reviews": 1},
-            "$set": {"ratings.average": round((float(rental.get("ratings", {}).get("average", 4.8)) + rating) / 2, 1)}
-        }
-    )
+    if is_renter:
+        # Renter reviewing the item & owner
+        rentals_col.update_one(
+            {"_id": obj_id},
+            {"$set": {
+                "rating_given": rating,
+                "review_comment": comment,
+                "renter_reviewed_at": now
+            }}
+        )
 
-    return JsonResponse({"message": "Review submitted successfully!"}, status=200)
+        # 1. Exact mathematical recalculation of Item Ratings
+        item_rentals = list(rentals_col.find({
+            "item_id": item_id,
+            "rating_given": {"$exists": True, "$type": "number"}
+        }))
+        item_ratings = [r["rating_given"] for r in item_rentals]
+        if item_ratings:
+            item_avg = round(sum(item_ratings) / len(item_ratings), 1)
+            item_count = len(item_ratings)
+        else:
+            item_avg = float(rating)
+            item_count = 1
+
+        items_col.update_one(
+            {"_id": item_id},
+            {"$set": {
+                "ratings.average": item_avg,
+                "ratings.total_reviews": item_count
+            }}
+        )
+
+        # 2. Recalculate Owner's Trust Score from all ratings received across their rentals
+        owner_rentals = list(rentals_col.find({
+            "owner_id": owner_id,
+            "rating_given": {"$exists": True, "$type": "number"}
+        }))
+        owner_ratings_list = [r["rating_given"] for r in owner_rentals]
+        if owner_ratings_list:
+            owner_trust = round(sum(owner_ratings_list) / len(owner_ratings_list), 1)
+            users_col.update_one(
+                {"_id": owner_id},
+                {"$set": {"trust_score": owner_trust}}
+            )
+
+        # 3. Notify owner
+        notifications_col.insert_one({
+            "user_id": str(owner_id),
+            "type": "NEW_REVIEW",
+            "title": "New Equipment Rating Received",
+            "message": f"{user.get('name', 'A student')} rated your item {rating} ★: \"{comment or 'Great exchange!'}\"",
+            "is_read": False,
+            "created_at": now
+        })
+    else:
+        # Owner reviewing the renter
+        rentals_col.update_one(
+            {"_id": obj_id},
+            {"$set": {
+                "owner_rating_given": rating,
+                "owner_review_comment": comment,
+                "owner_reviewed_at": now
+            }}
+        )
+
+        # Recalculate Renter's Trust Score from reviews received as renter
+        renter_rentals = list(rentals_col.find({
+            "renter_id": renter_id,
+            "owner_rating_given": {"$exists": True, "$type": "number"}
+        }))
+        renter_ratings_list = [r["owner_rating_given"] for r in renter_rentals]
+        if renter_ratings_list:
+            renter_trust = round(sum(renter_ratings_list) / len(renter_ratings_list), 1)
+            users_col.update_one(
+                {"_id": renter_id},
+                {"$set": {"trust_score": renter_trust}}
+            )
+
+        # Notify renter
+        notifications_col.insert_one({
+            "user_id": str(renter_id),
+            "type": "NEW_REVIEW",
+            "title": "New Borrower Rating Received",
+            "message": f"{user.get('name', 'The equipment owner')} rated your rental experience {rating} ★: \"{comment or 'Responsible borrower!'}\"",
+            "is_read": False,
+            "created_at": now
+        })
+
+    return JsonResponse({
+        "message": "Review and rating recorded successfully!",
+        "rating": rating
+    }, status=200)
 
 @csrf_exempt
 def rental_status_view(request, rental_id):

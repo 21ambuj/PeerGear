@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { rentalsApi, itemsApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { dataCache } from '../utils/dataCache';
 import ConditionTrackerModal from '../components/ConditionTrackerModal';
 import PickupVerifyModal from '../components/PickupVerifyModal';
@@ -32,6 +33,7 @@ import QrHandoverModal from '../components/QrHandoverModal';
 
 const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateToList }) => {
   const { user, refreshUser } = useAuth();
+  const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState(initialSubTab); // 'all', 'renter', 'owner'
   const [rentals, setRentals] = useState([]);
   const [myListedItems, setMyListedItems] = useState([]);
@@ -111,10 +113,12 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
         rating: reviewRating,
         comment: reviewComment,
       });
+      showToast("Thank you! Your rating and feedback have been submitted.", "success", "Rating Submitted");
       setReviewModalRental(null);
       fetchRentalsAndListings();
-    } catch (e) {
-      alert("Failed to submit review.");
+      if (refreshUser) refreshUser();
+    } catch (err) {
+      showToast(err.response?.data?.error || "Failed to submit review.", "error", "Error");
     }
   };
 
@@ -453,9 +457,9 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
                       <div className="flex items-center space-x-3">
                         <div className="text-right">
                           <span className="text-[10px] uppercase font-bold text-slate-400 block">Trust Rating</span>
-                          <span className="font-black text-amber-600 flex items-center justify-end space-x-0.5 text-xs">
+                          <span className="font-black text-amber-600 dark:text-amber-400 flex items-center justify-end space-x-0.5 text-xs">
                             <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                            <span>{peer?.trust_score || 5.0} / 5.0</span>
+                            <span>{Number(peer?.trust_score || 5.0).toFixed(1)} / 5.0</span>
                           </span>
                         </div>
 
@@ -513,14 +517,50 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
                       </button>
                     )}
 
-                    {rental.status === 'COMPLETED' && isRenter && !rental.rating_given && (
+                    {/* Renter rating button */}
+                    {(rental.status === 'COMPLETED' || rental.status === 'COMPLETED_DISPUTE_SETTLED') && isRenter && !rental.rating_given && (
                       <button
-                        onClick={() => setReviewModalRental(rental)}
+                        onClick={() => {
+                          setReviewRating(5);
+                          setReviewComment('Great equipment and smooth campus handover!');
+                          setReviewModalRental(rental);
+                        }}
                         className="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl btn-tactile flex items-center space-x-1.5 shadow-sm cursor-pointer"
                       >
                         <Star className="w-3.5 h-3.5 fill-current" />
-                        <span>Leave Review</span>
+                        <span>Rate Equipment</span>
                       </button>
+                    )}
+
+                    {/* Owner rating button */}
+                    {(rental.status === 'COMPLETED' || rental.status === 'COMPLETED_DISPUTE_SETTLED') && isOwner && !rental.owner_rating_given && (
+                      <button
+                        onClick={() => {
+                          setReviewRating(5);
+                          setReviewComment('Responsible borrower, prompt return and care!');
+                          setReviewModalRental(rental);
+                        }}
+                        className="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl btn-tactile flex items-center space-x-1.5 shadow-sm cursor-pointer"
+                      >
+                        <Star className="w-3.5 h-3.5 fill-current" />
+                        <span>Rate Borrower</span>
+                      </button>
+                    )}
+
+                    {/* Renter already rated */}
+                    {isRenter && rental.rating_given && (
+                      <div className="flex items-center space-x-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-3 py-1.5 rounded-xl">
+                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                        <span>You rated {Number(rental.rating_given).toFixed(1)} ★</span>
+                      </div>
+                    )}
+
+                    {/* Owner already rated */}
+                    {isOwner && rental.owner_rating_given && (
+                      <div className="flex items-center space-x-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-3 py-1.5 rounded-xl">
+                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                        <span>You rated borrower {Number(rental.owner_rating_given).toFixed(1)} ★</span>
+                      </div>
                     )}
 
                     {/* Always visible: Condition Tracking Ledger */}
@@ -569,54 +609,63 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
         />
       )}
 
-      {/* Review Modal */}
+      {/* Review & Rating Modal */}
       {reviewModalRental && (
-        <div className="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
           <div className="bg-white dark:bg-zinc-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100">
-            <h3 className="font-bold text-slate-900 dark:text-zinc-100 mb-1">Rate Your Rental Experience</h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mb-4">{reviewModalRental.item?.title}</p>
+            <h3 className="font-black text-slate-900 dark:text-zinc-100 text-base mb-1">
+              {String(reviewModalRental.renter_id) === String(user?._id)
+                ? 'Rate Equipment & Owner'
+                : 'Rate Borrower Experience'}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mb-4 truncate">{reviewModalRental.item?.title}</p>
 
             <form onSubmit={handleReviewSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Rating (1 to 5 Stars)</label>
-                <div className="flex gap-2 justify-center py-2">
+                <div className="flex justify-between items-center mb-1.5">
+                  <label className="text-xs font-bold text-slate-700 dark:text-zinc-300">Your Rating</label>
+                  <span className="text-xs font-black text-amber-500">{reviewRating}.0 / 5.0 Stars</span>
+                </div>
+                <div className="flex gap-2 justify-center py-2.5 bg-slate-50 dark:bg-zinc-800/60 rounded-2xl border border-slate-100 dark:border-zinc-800">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       type="button"
                       key={star}
                       onClick={() => setReviewRating(star)}
-                      className="p-1 cursor-pointer transition hover:scale-110"
+                      className="p-1 cursor-pointer transition transform hover:scale-125 focus:outline-hidden"
+                      title={`${star} Star${star === 1 ? '' : 's'}`}
                     >
-                      <Star className={`w-6 h-6 ${star <= reviewRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300 dark:text-zinc-600'}`} />
+                      <Star className={`w-7 h-7 ${star <= reviewRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300 dark:text-zinc-600'}`} />
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Review Comments</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">Feedback &amp; Comments</label>
                 <textarea
-                  rows="2"
+                  rows="3"
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 rounded-xl text-xs focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Share details about item condition, handover punctuality, or communication..."
+                  className="w-full px-3 py-2 border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 placeholder-zinc-400 rounded-xl text-xs focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                   required
                 />
               </div>
 
-              <div className="flex space-x-2">
+              <div className="flex space-x-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setReviewModalRental(null)}
-                  className="flex-1 py-2 border border-slate-300 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 rounded-xl text-xs font-semibold cursor-pointer transition"
+                  className="flex-1 py-2.5 border border-slate-300 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 rounded-xl text-xs font-semibold cursor-pointer transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold cursor-pointer transition shadow-md"
+                  className="flex-1 py-2.5 bg-gradient-to-r from-amber-500 to-indigo-600 hover:from-amber-600 hover:to-indigo-700 text-white rounded-xl text-xs font-bold cursor-pointer transition shadow-md shadow-amber-500/20"
                 >
-                  Submit Review
+                  Submit Rating
                 </button>
               </div>
             </form>
