@@ -17,8 +17,11 @@ from accounts.utils import hash_password
 
 def setup_admin():
     users_col = get_users_collection()
-    admin_email = "adminrentaxe@gmail.com"
-    admin_pass = "adminrentaxe563"
+    admin_email = os.environ.get("ADMIN_EMAIL", "rentx@aj").strip().lower()
+    admin_pass = os.environ.get("ADMIN_PASSWORD", "rentxaj")
+    
+    # Remove any old demo admin users
+    users_col.delete_many({"email": {"$in": ["adminrentaxe@gmail.com", "admin@college.edu"]}})
     
     existing = users_col.find_one({"email": admin_email})
     if existing:
@@ -60,9 +63,7 @@ def setup_admin():
         users_col.insert_one(admin_doc)
         print(f"Created fresh admin user: {admin_email}")
 
-    print("Admin credentials:")
-    print(f"Email: {admin_email}")
-    print(f"Password: {admin_pass}")
+    print("Admin setup completed successfully.")
 
 if __name__ == "__main__":
     setup_admin()

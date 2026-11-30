@@ -41,8 +41,8 @@ def setup_database_and_indexes():
                 },
                 "email": {
                     "bsonType": "string",
-                    "pattern": "^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$",
-                    "description": "Must be a valid email address"
+                    "pattern": "^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-.]+$",
+                    "description": "Must be a valid email or account identifier"
                 },
                 "college_id": {
                     "bsonType": "string",

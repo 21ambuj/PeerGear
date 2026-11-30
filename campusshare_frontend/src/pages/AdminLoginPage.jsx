@@ -8,7 +8,6 @@ import {
   ArrowRight, 
   ArrowLeft, 
   AlertCircle, 
-  KeyRound, 
   Loader2,
   Eye,
   EyeOff
@@ -51,13 +50,6 @@ const AdminLoginPage = ({ onLoginSuccess, onBackToStudent }) => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleFillDemoAdmin = () => {
-    setEmail('adminrentaxe@gmail.com');
-    setPassword('adminrentaxe563');
-    setError('');
-    showToast('Administrator credentials filled.', 'info', 'Credentials Loaded');
   };
 
   return (
@@ -116,10 +108,11 @@ const AdminLoginPage = ({ onLoginSuccess, onBackToStudent }) => {
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                 <input
-                  type="email"
+                  type="text"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="adminrentaxe@gmail.com"
+                  placeholder="Enter administrator ID / email"
+                  autoComplete="username"
                   className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-zinc-800/80 border border-slate-300 dark:border-zinc-700 rounded-xl text-xs text-slate-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-zinc-800 transition"
                   required
                 />
@@ -135,6 +128,7 @@ const AdminLoginPage = ({ onLoginSuccess, onBackToStudent }) => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
+                  autoComplete="current-password"
                   className="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-zinc-800/80 border border-slate-300 dark:border-zinc-700 rounded-xl text-xs text-slate-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-zinc-800 transition"
                   required
                 />
@@ -167,19 +161,6 @@ const AdminLoginPage = ({ onLoginSuccess, onBackToStudent }) => {
               )}
             </button>
           </form>
-
-          {/* Admin Credentials Shortcut */}
-          <div className="mt-5 pt-4 border-t border-slate-100 dark:border-zinc-800 text-center">
-            <button
-              type="button"
-              onClick={handleFillDemoAdmin}
-              className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-semibold cursor-pointer inline-flex items-center space-x-1.5 hover:underline"
-            >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Fill Administrator Credentials</span>
-            </button>
-          </div>
-
         </div>
       </div>
     </div>
