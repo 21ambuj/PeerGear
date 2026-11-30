@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { itemsApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
+import { dataCache } from '../utils/dataCache';
 import { 
   X, 
   Tag, 
@@ -86,6 +87,9 @@ const EditItemModal = ({ item, onClose, onUpdated }) => {
       });
 
       showToast(`'${title}' updated successfully!`, 'success', 'Listing Updated');
+      dataCache.invalidate('items_');
+      dataCache.invalidate('my_items_');
+      dataCache.invalidate('recs_');
       window.dispatchEvent(new Event('campusshare-item-created'));
       if (onUpdated) onUpdated();
       onClose();

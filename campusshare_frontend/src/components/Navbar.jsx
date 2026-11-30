@@ -482,34 +482,43 @@ const Navbar = ({ activeTab, setActiveTab, onOpenNotifications, onOpenAuth }) =>
                               <div className="py-3 text-center text-xs text-slate-400">Loading your gear...</div>
                             ) : userListings.length > 0 ? (
                               <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                                {userListings.slice(0, 3).map((item) => (
-                                  <div
-                                    key={item._id || item.id}
-                                    className="flex items-center justify-between p-1.5 rounded-xl bg-white dark:bg-zinc-800/80 border border-slate-200/60 dark:border-zinc-700/60 text-xs shadow-2xs hover:border-indigo-300 transition"
-                                  >
-                                    <div className="flex items-center space-x-2 min-w-0">
-                                      <img
-                                        src={item.photo_url || item.images?.[0] || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=100&auto=format&fit=crop&q=60'}
-                                        alt={item.title}
-                                        className="w-7 h-7 rounded-lg object-cover shrink-0 bg-slate-100 dark:bg-zinc-700"
-                                        onError={(e) => {
-                                          e.target.src = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=100&auto=format&fit=crop&q=60';
-                                        }}
-                                      />
-                                      <div className="min-w-0">
-                                        <p className="font-bold text-slate-800 dark:text-zinc-200 truncate max-w-[120px]">{item.title}</p>
-                                        <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">₹{item.rental_rate}/day</p>
+                                {userListings.slice(0, 3).map((item) => {
+                                  const itemRate = item.rental_rate_per_day !== undefined ? item.rental_rate_per_day : item.rental_rate;
+                                  const itemStatus = item.availability_status || item.status || 'AVAILABLE';
+                                  return (
+                                    <div
+                                      key={item._id || item.id}
+                                      onClick={() => {
+                                        setShowProfileMenu(false);
+                                        setActiveTab('my-rentals-owner');
+                                      }}
+                                      className="flex items-center justify-between p-1.5 rounded-xl bg-white dark:bg-zinc-800/80 border border-slate-200/60 dark:border-zinc-700/60 text-xs shadow-2xs hover:border-indigo-300 dark:hover:border-indigo-500 transition cursor-pointer"
+                                      title="Manage this listing in My Rentals"
+                                    >
+                                      <div className="flex items-center space-x-2 min-w-0">
+                                        <img
+                                          src={item.photo_url || item.images?.[0] || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=100&auto=format&fit=crop&q=60'}
+                                          alt={item.title}
+                                          className="w-7 h-7 rounded-lg object-cover shrink-0 bg-slate-100 dark:bg-zinc-700"
+                                          onError={(e) => {
+                                            e.target.src = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=100&auto=format&fit=crop&q=60';
+                                          }}
+                                        />
+                                        <div className="min-w-0">
+                                          <p className="font-bold text-slate-800 dark:text-zinc-200 truncate max-w-[120px]">{item.title}</p>
+                                          <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">₹{itemRate}/day</p>
+                                        </div>
                                       </div>
+                                      <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md ${
+                                        itemStatus === 'AVAILABLE' 
+                                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                                          : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
+                                      }`}>
+                                        {itemStatus}
+                                      </span>
                                     </div>
-                                    <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md ${
-                                      item.status === 'AVAILABLE' 
-                                        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
-                                        : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                                    }`}>
-                                      {item.status}
-                                    </span>
-                                  </div>
-                                ))}
+                                  );
+                                })}
                               </div>
                             ) : (
                               <div className="py-2.5 text-center">

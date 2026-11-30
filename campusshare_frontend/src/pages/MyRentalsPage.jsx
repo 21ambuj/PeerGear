@@ -58,15 +58,25 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
     fetchRentalsAndListings();
   }, [activeTab]);
 
-  // Real-time update listener when QR handover or return is verified
+  // Real-time update listeners when items are added, updated, or rentals change
   useEffect(() => {
     const handleRentalUpdated = () => {
       dataCache.invalidate('my_rentals_');
       fetchRentalsAndListings(true);
       if (refreshUser) refreshUser();
     };
+    const handleItemCreated = () => {
+      dataCache.invalidate('my_rentals_');
+      dataCache.invalidate('my_items_');
+      dataCache.invalidate('items_');
+      fetchRentalsAndListings(true);
+    };
     window.addEventListener('campusshare-rental-updated', handleRentalUpdated);
-    return () => window.removeEventListener('campusshare-rental-updated', handleRentalUpdated);
+    window.addEventListener('campusshare-item-created', handleItemCreated);
+    return () => {
+      window.removeEventListener('campusshare-rental-updated', handleRentalUpdated);
+      window.removeEventListener('campusshare-item-created', handleItemCreated);
+    };
   }, [activeTab]);
 
   const fetchRentalsAndListings = async (forceRefresh = false) => {
@@ -78,8 +88,10 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
       setRentals(cachedRentals);
       if (cachedItems) setMyListedItems(cachedItems);
       setLoading(false);
-      // If cached data is fresh (< 2 mins), don't block with skeletons
-      if (dataCache.isFresh(cacheKey)) return;
+      // If cached data is fresh and items exist, avoid blocking spinner
+      if (dataCache.isFresh(cacheKey) && cachedItems && (cachedItems.length > 0 || activeTab === 'renter')) {
+        return;
+      }
     } else if (!cachedRentals) {
       setLoading(true);
     }
@@ -678,7 +690,7 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
         <EditItemModal
           item={editingItem}
           onClose={() => setEditingItem(null)}
-          onUpdated={fetchRentalsAndListings}
+          onUpdated={() => fetchRentalsAndListings(true)}
         />
       )}
 
@@ -686,7 +698,7 @@ const MyRentalsPage = ({ initialSubTab = 'all', onNavigateToExplore, onNavigateT
         <DeleteItemModal
           item={deletingItem}
           onClose={() => setDeletingItem(null)}
-          onDeleted={fetchRentalsAndListings}
+          onDeleted={() => fetchRentalsAndListings(true)}
         />
       )}
 

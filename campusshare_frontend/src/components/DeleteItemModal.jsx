@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { itemsApi } from '../api/client';
 import { useToast } from '../context/ToastContext';
+import { dataCache } from '../utils/dataCache';
 import { Trash2, AlertTriangle, X } from 'lucide-react';
 
 const DeleteItemModal = ({ item, onClose, onDeleted }) => {
@@ -14,6 +15,9 @@ const DeleteItemModal = ({ item, onClose, onDeleted }) => {
       setDeleting(true);
       await itemsApi.delete(item._id);
       showToast(`'${item.title}' was deleted successfully.`, 'success', 'Listing Removed');
+      dataCache.invalidate('items_');
+      dataCache.invalidate('my_items_');
+      dataCache.invalidate('recs_');
       window.dispatchEvent(new Event('campusshare-item-created'));
       if (onDeleted) onDeleted();
       onClose();

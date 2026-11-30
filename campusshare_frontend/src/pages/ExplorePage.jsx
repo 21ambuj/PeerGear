@@ -209,6 +209,10 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
   useEffect(() => {
     const handleItemCreated = () => {
       dataCache.invalidate('items_');
+      dataCache.invalidate('my_items_');
+      dataCache.invalidate('recs_');
+      dataCache.invalidate('categories_');
+      fetchDynamicCategories();
       if (user) fetchItems(true);
     };
     const handleFocusSearch = () => {
@@ -285,10 +289,14 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
           params.campus = 'all';
         }
       } else {
-        if (campusFilter === 'my-campus' && studentCampus) {
-          params.campus = studentCampus;
+        if (selectedCampusNode && selectedCampusNode !== 'ALL') {
+          params.campus = selectedCampusNode;
+        } else if (selectedCampusNode === 'ALL') {
+          params.campus = 'all';
         } else if (campusFilter === 'all') {
           params.campus = 'all';
+        } else if (studentCampus) {
+          params.campus = studentCampus;
         }
       }
 
@@ -1229,7 +1237,7 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
           item={editingItem}
           onClose={() => setEditingItem(null)}
           onUpdated={() => {
-            fetchItems();
+            fetchItems(true);
             fetchRecommendations();
           }}
         />
@@ -1241,7 +1249,7 @@ const ExplorePage = ({ onNavigateToList, onRequireAuth, onOpenAuth }) => {
           item={deletingItem}
           onClose={() => setDeletingItem(null)}
           onDeleted={() => {
-            fetchItems();
+            fetchItems(true);
             fetchRecommendations();
           }}
         />

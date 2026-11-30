@@ -11,6 +11,8 @@ Aligned with:
 """
 
 import json
+import re
+import html
 from datetime import datetime, timezone
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -56,12 +58,16 @@ def get_all_categories_list():
     except Exception:
         custom_docs = []
     
-    custom_names = [c["name"] for c in custom_docs if c.get("name")]
     combined = list(DEFAULT_CATEGORIES)
-    for name in custom_names:
-        if name not in combined:
-            combined.append(name)
-    return combined, custom_docs
+    cleaned_custom = []
+    for c in custom_docs:
+        raw_name = c.get("name", "")
+        norm_name = html.unescape(raw_name).strip()
+        c["name"] = norm_name
+        if norm_name and norm_name not in combined and not any(norm_name.lower() == existing.lower() for existing in combined):
+            combined.append(norm_name)
+            cleaned_custom.append(c)
+    return combined, cleaned_custom
 
 @csrf_exempt
 def items_list_create_view(request):
@@ -89,7 +95,9 @@ def items_list_create_view(request):
             query["availability_status"] = "AVAILABLE"
 
         if category and category != "All":
-            query["category"] = category
+            unescaped_cat = html.unescape(category).strip()
+            escaped_cat = html.escape(unescaped_cat)
+            query["category"] = {"$in": [category, unescaped_cat, escaped_cat]}
 
         # Unit IV: Using Text Index if search query is provided
         if search_query:
@@ -111,19 +119,28 @@ def items_list_create_view(request):
         # Campus-isolated inventory query
         campus_filter = safe_str(request.GET.get("campus", "")).strip()
         auth_user = get_current_user_from_request(request)
-        if campus_filter:
-            if campus_filter.lower() != "all":
-                query["$or"] = [
-                    {"campus_name": {"$regex": re.escape(campus_filter), "$options": "i"}},
-                    {"campus_code": campus_filter.upper()},
-                    {"campus_name": {"$exists": False}}
-                ]
-        elif auth_user and auth_user.get("campus_name"):
-            student_campus = auth_user["campus_name"]
-            query["$or"] = [
+
+        campus_or = []
+        if campus_filter and campus_filter.lower() != "all":
+            campus_or.extend([
+                {"campus_name": {"$regex": re.escape(campus_filter), "$options": "i"}},
+                {"campus_code": campus_filter.upper()},
+                {"campus_name": {"$exists": False}}
+            ])
+        elif not campus_filter and auth_user and auth_user.get("campus_name"):
+            student_campus = auth_user["campus_name"].strip()
+            campus_or.extend([
                 {"campus_name": {"$regex": re.escape(student_campus), "$options": "i"}},
                 {"campus_name": {"$exists": False}}
-            ]
+            ])
+
+        if campus_or:
+            if auth_user:
+                # Creator must ALWAYS see their own listed items in catalog, alongside same-college items
+                uid = auth_user["_id"]
+                campus_or.append({"owner_id": uid})
+                campus_or.append({"owner_id": str(uid)})
+            query["$or"] = campus_or
 
         # Sorting strategy
         sort_config = [("created_at", -1)]
@@ -178,7 +195,8 @@ def items_list_create_view(request):
             return JsonResponse({"error": f"Invalid JSON body: {str(e)}"}, status=400)
 
         title = safe_str(data.get("title"), max_length=150)
-        category = safe_str(data.get("category"), max_length=60)
+        raw_category = safe_str(data.get("category"), max_length=60)
+        category = html.unescape(raw_category).strip()
         description = safe_str(data.get("description"), max_length=3000)
         pickup_location = safe_str(data.get("pickup_location"), max_length=150)
         raw_rate = data.get("rental_rate_per_day")
@@ -228,6 +246,14 @@ def items_list_create_view(request):
             raw_tags = raw_tags.split(",")
         tags = [safe_str(t, max_length=35).lower() for t in raw_tags if safe_str(t)]
 
+        campus_name = safe_str(data.get("campus_name") or user.get("campus_name", "Lovely professional university"), max_length=150).strip()
+        campus_code = safe_str(data.get("campus_code") or user.get("campus_code", "LPU"), max_length=50).strip()
+        if not user.get("campus_name") and campus_name:
+            try:
+                users_col.update_one({"_id": user["_id"]}, {"$set": {"campus_name": campus_name, "campus_code": campus_code}})
+            except Exception:
+                pass
+
         new_item = {
             "owner_id": user["_id"],  # Referencing owner
             "title": title,
@@ -238,8 +264,8 @@ def items_list_create_view(request):
             "security_deposit": round(security_deposit, 2),
             "replacement_value": round(replacement_val, 2),
             "pickup_location": pickup_location or safe_str(user.get("hostel_block", "Campus Hostel")),
-            "campus_name": safe_str(user.get("campus_name", "IIT Delhi (Indian Institute of Technology)"), max_length=150),
-            "campus_code": safe_str(user.get("campus_code", "IITD"), max_length=50),
+            "campus_name": campus_name,
+            "campus_code": campus_code,
             "availability_status": "AVAILABLE",
             "images": images,
             "specifications": specifications,  # Embedded dynamic specs
@@ -394,7 +420,7 @@ def item_detail_view(request, item_id):
                 update_fields["availability_status"] = status_val
 
         if "category" in data and data["category"] is not None:
-            cat_val = safe_str(data["category"], max_length=60)
+            cat_val = html.unescape(safe_str(data["category"], max_length=60)).strip()
             if cat_val:
                 update_fields["category"] = cat_val
 
@@ -580,8 +606,15 @@ def my_items_view(request):
         return JsonResponse({"error": "Authentication required."}, status=401)
 
     items_col = get_items_collection()
+    users_col = get_users_collection()
     user_id = user["_id"]
     # Handle both ObjectId and string matches seamlessly
-    query = {"$or": [{"owner_id": user_id}, {"owner_id": str(user_id)}]}
+    query = {
+        "$and": [
+            {"$or": [{"owner_id": user_id}, {"owner_id": str(user_id)}]},
+            {"is_deleted": {"$ne": True}}
+        ]
+    }
     my_items = list(items_col.find(query).sort("created_at", -1))
+    _attach_owners(my_items, users_col)
     return JsonResponse({"items": serialize_doc(my_items)}, status=200)

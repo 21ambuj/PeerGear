@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { itemsApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { dataCache } from '../utils/dataCache';
 import { 
   PlusCircle, 
   ShieldCheck, 
@@ -255,7 +256,12 @@ const ListItemPage = ({ onListed, onOpenAuth }) => {
 
       setSuccessMsg("Resource listed successfully! Other students can now find and rent this item on RentAxe.");
       showToast("Your item has been published on RentAxe!", "success", "Listing Published");
+      dataCache.invalidate('items_');
+      dataCache.invalidate('my_items_');
+      dataCache.invalidate('recs_');
+      dataCache.invalidate('categories_');
       window.dispatchEvent(new Event('campusshare-item-created'));
+      window.dispatchEvent(new Event('campusshare-rental-updated'));
       setTimeout(() => {
         if (onListed) onListed();
       }, 1200);
