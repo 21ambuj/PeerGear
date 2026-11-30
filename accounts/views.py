@@ -126,6 +126,11 @@ def register_view(request):
     if "@" not in email or "." not in email.split("@")[-1] or len(email) < 5:
         return JsonResponse({"error": "Please provide a valid personal or university email address."}, status=400)
 
+    # Protect reserved administrative handles from student self-registration
+    reserved_prefixes = ["admin@", "administrator@", "support@", "root@", "moderator@", "staff@"]
+    if any(email.startswith(prefix) for prefix in reserved_prefixes):
+        return JsonResponse({"error": "This email address is reserved for administration and cannot be registered as a student."}, status=400)
+
     if len(password) < 6:
         return JsonResponse({"error": "Password must be at least 6 characters long."}, status=400)
 
