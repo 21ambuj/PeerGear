@@ -271,8 +271,10 @@ const AppContent = () => {
         onOpenAuth={openAuth}
       />
 
-      {/* 24/7 RentAxe Help Desk & Campus Support Widget */}
-      <SupportChatWidget />
+      {/* 24/7 RentAxe Help Desk & Campus Support Widget - Excluded for Admins and Admin Console */}
+      {user?.role !== 'ADMIN' && activeTab !== 'admin' && activeTab !== 'admin-login' && (
+        <SupportChatWidget />
+      )}
 
     </div>
   );

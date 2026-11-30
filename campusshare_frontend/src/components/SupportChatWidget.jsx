@@ -59,6 +59,12 @@ const CATEGORIES = [
 
 const SupportChatWidget = () => {
   const { user } = useAuth();
+
+  // Hide floating chat widget for administrators (admins manage tickets from Admin Support Desk)
+  if (user?.role === 'ADMIN') {
+    return null;
+  }
+
   const { showToast } = useToast();
 
   const [isOpen, setIsOpen] = useState(false);
